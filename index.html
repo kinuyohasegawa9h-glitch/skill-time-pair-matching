@@ -96,7 +96,7 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 .srow b{font-size:16px}.srow .sp{flex:1 1 auto}.srow.ok{border-color:#1d7a4a;background:light-dark(#e3f4ea,#17362a)}
 .lnk{font:inherit;color:var(--navy);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;min-height:32px}
 @media(max-width:860px){.status{grid-template-columns:1fr}}
-@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.bars{grid-template-columns:1fr}.pair{grid-template-columns:1fr 70px}.sk{grid-template-columns:7.5em minmax(0,1fr) 2em}}
+@media(max-width:600px){.fig{min-height:270px}.pair .score{grid-row:1}.pair .why{grid-column:1/-1}.kv tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.kv td{display:block;border:0;padding:2px 0;text-align:left;white-space:normal}.kv td:first-child{font-weight:700}.ax span:nth-child(even){display:none}.pair .why{font-size:13.5px}.kpis{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.bars{grid-template-columns:1fr}.pair{grid-template-columns:1fr 70px}.sk{grid-template-columns:7.5em minmax(0,1fr) 2em}}
 @media print{body{background:#fff}.top,.wrap,.mbar{display:none!important}#modal{position:static;display:block!important;background:none;padding:0;overflow:visible}.sheet{margin:0;page-break-after:always;min-height:auto}@page{size:A4;margin:0}}
 @media(prefers-reduced-motion:no-preference){.meter i,.track i{transition:width .3s,left .3s}}
 </style>
@@ -209,7 +209,7 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 
 <section class="card">
 <h2>計算の前提</h2>
-<table><tbody>
+<table class="kv"><tbody>
 <tr><td>等級別のフルタイム月給(週40時間)</td><td class="n">1等級 22万円/2等級 25万円/3等級 29万円/4等級 33万円</td></tr>
 <tr><td>短時間正社員の月給</td><td class="n">等級月給 × 週の勤務時間 ÷ 40</td></tr>
 <tr><td>再雇用(嘱託)の月給</td><td class="n">上記の 80%</td></tr>
@@ -296,14 +296,14 @@ function rec(r,p){const o=r.L===p?r.T:r.L,k=SK[r.idx],t=[];
  return t.join("")}
 function cands(p){const want=p.r[0]==="l"?"t":"l";return P.filter(q=>q!==p&&q.r[0]===want).map(q=>score(p,q)).sort((x,y)=>y.tot-x.tot)}
 function radar(svgW,svgH,a,b,compact,ca="#1f3a6e"){
- const cx=svgW/2,cy=svgH/2+(compact?4:8),R=Math.min(svgW,svgH)/2-(compact?60:svgW<380?52:62);
+ const nar=!compact&&svgW<480,cx=svgW/2,cy=svgH/2+(compact?4:8),R=nar?Math.max(50,Math.min((svgW-176)/2,(svgH-70)/2)):Math.min(svgW,svgH)/2-(compact?60:62);const LB=nar?["顧客対応","マネジメント","専門技能","事務・IT","育成力"]:SK;
  const pt=(i,v)=>{const an=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(an)*R*v/5,cy+Math.sin(an)*R*v/5]};
  let g="";for(let lv=1;lv<=5;lv++)g+=`<polygon points="${SK.map((_,i)=>pt(i,lv).join(",")).join(" ")}" fill="${lv===5?"currentColor":"none"}" fill-opacity=".05" stroke="currentColor" stroke-opacity=".28" stroke-width="1"/>`;
  SK.forEach((_,i)=>{const[x,y]=pt(i,5);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity=".28"/>`});
  const poly=(s,c,dash)=>`<polygon points="${s.map((v,i)=>pt(i,v).join(",")).join(" ")}" style="fill:${c};stroke:${c}" fill-opacity="${dash?.08:.22}" stroke-width="2.5" ${dash?'stroke-dasharray="6 4"':""}/>`;
  if(b)g+=poly(b,"#e8702a",1);g+=poly(a,ca);
  a.forEach((v,i)=>{const[x,y]=pt(i,v);g+=`<circle cx="${x}" cy="${y}" r="4" style="fill:${ca}"/>`});
- SK.forEach((n,i)=>{const[x,y]=pt(i,compact?5.6:5.9);const anc=Math.abs(x-cx)<8?"middle":x<cx?"end":"start";g+=`<text x="${x}" y="${y+(y<cy-R*.9?-2:5)}" text-anchor="${anc}" font-size="${compact||svgW<380?12:14}" fill="currentColor" font-family="Noto Sans JP,sans-serif">${n}<tspan font-weight="700"> ${a[i]}</tspan></text>`});
+ LB.forEach((n,i)=>{const[x,y]=pt(i,compact?5.6:nar?6.1:5.9);const anc=Math.abs(x-cx)<8?"middle":x<cx?"end":"start";g+=`<text x="${x}" y="${y+(y<cy-R*.9?-2:5)}" text-anchor="${anc}" font-size="${nar?11.5:compact?12:14}" fill="currentColor" font-family="Noto Sans JP,sans-serif">${n}<tspan font-weight="700"> ${a[i]}</tspan></text>`});
  return g}
 function timeline(r,light){
  const x0=7,x1=21,pc=h=>((h-x0)/(x1-x0)*100).toFixed(2)+"%";const w=(s,e)=>((Math.max(0,e-s))/(x1-x0)*100).toFixed(2)+"%";
