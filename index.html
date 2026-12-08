@@ -91,6 +91,11 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 .course{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 18px;margin:0}
 .course div{border-left:4px solid var(--navy);padding:2px 0 2px 12px}.course div.p{border-color:var(--acc)}
 .course dt{font-weight:700}.course dd{margin:0;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:var(--bg)}
+.skh{font-size:14px;font-weight:700;margin:14px 0 2px}.skh small{font-weight:400;color:var(--muted)}
+.mini .w{color:var(--acc);font-weight:700}
 .rec{margin:0;font-size:14px;line-height:1.65;background:var(--navy-soft);border-radius:8px;padding:8px 10px}
 .sum{display:grid;gap:10px}.srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .srow b{font-size:16px}.srow .sp{flex:1 1 auto}.srow.ok{border-color:#1d7a4a;background:light-dark(#e3f4ea,#17362a)}
@@ -124,8 +129,9 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 <h3>社員本人モード(ペアを探す)</h3>
 <ol class="steps">
 <li>「この画面を使う社員」で、自分を選びます。試作のための操作で、実際にはログインした本人の画面だけが表示されます。</li>
-<li>ステータスで、働ける曜日と時間、五つのスキル、コースと役割を整えます。勤務時間と月給の試算は、その場で計算し直されます。</li>
-<li>「キニナルを送る」に、名前を伏せた候補が並びます。推薦コメントと相性の点数を手がかりに、一緒に働いてみたい相手へ「キニナル」を押します。</li>
+<li>「なりたい自分」のバーを動かして、目標のスキルを決めます。五角形のグラフに、いまの自分(紺)となりたい自分(橙の点線)が重なって表示されます。</li>
+<li>働ける曜日と時間を整え、希望する働き方(短時間正社員・正社員・地域限定正社員・リモートワーク)を選びます。複数選べます。</li>
+<li>「この条件で検索する」を押すと、名前を伏せた候補が点数の高い順に並びます。推薦コメントを手がかりに、一緒に働いてみたい相手へ「キニナル」を押します。</li>
 <li>相手もあなたに押していれば、そこで初めて名前が表示され、ペア候補として人事に届きます。</li>
 </ol>
 <h3>人事・管理者モード(承認と労務の試算)</h3>
@@ -134,14 +140,20 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 <li>社員名簿で人を選ぶと、ペアの提案に採点の内訳と、一日の時間帯の重なりが表示されます。</li>
 <li>「PDFに残す」で、A4のステータスシートを作り、PDFとして保存するか印刷します。</li>
 </ol>
-<h3>採点のしくみ(100点満点)</h3>
+<h3>検索の点数(社員本人モード、100点満点)</h3>
+<ol class="steps">
+<li>スキル(45点): 伸ばしたい差を、相手がどこまで埋められるか。教える側の育成力も加えます。</li>
+<li>時間(35点): 同じ時間帯に働ける時間と、どちらかが帰った後を引き継げる時間です。</li>
+<li>働き方(20点): あなたが目指す働き方を、相手がいま実践しているかどうかです。</li>
+</ol>
+<h3>ペアの採点(人事・管理者モード、100点満点)</h3>
 <ol class="steps">
 <li>時間の重なり(40点): 同じ時間帯に並んで働ける時間です。</li>
 <li>帰った後のカバー(20点): どちらかが先に帰った後を、もう一人が引き継げる時間です。重なりとは別に数えます。</li>
 <li>スキル差の適合と育成力(40点): 学びたいコースのスキルの差が2〜3段階のときを最も高く評価し、教える側の育成力を加えます。コースが異なる組み合わせは控えめに数えます。</li>
 </ol>
 <h3>まず試すなら</h3>
-<p style="margin:0">社員本人モードでAさんを選び、No.1の候補に「キニナル」を押してみてください。すでにその相手もAさんに押しているため、ペアが成立します。続けて人事・管理者モードに切り替えると、承認できます。入力した内容はこのブラウザの中だけに保存され、人事・管理者モードの「初期値に戻す」でいつでも最初の状態に戻せます。</p>
+<p style="margin:0">社員本人モードでAさんを選び、そのまま検索して、1位の候補に「キニナル」を押してみてください。すでにその相手もAさんに押しているため、ペアが成立します。続けて人事・管理者モードに切り替えると、承認できます。入力した内容はこのブラウザの中だけに保存され、人事・管理者モードの「初期値に戻す」でいつでも最初の状態に戻せます。</p>
 </section>
 
 <section class="card staff">
@@ -161,7 +173,7 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 <div class="nm"><span id="nmav"></span><h2 id="nm"></h2><span id="nmtag"></span></div>
 <p class="sub" id="nmsub"></p>
 <div class="fig"><svg id="radar" role="img" aria-label="スキルの五角形チャート"></svg></div>
-<div class="legend"><span><i style="background:var(--navy)"></i><b id="lgA"></b></span><span id="lgBw"><i style="background:#e8702a"></i>最適ペア候補 <b id="lgB"></b></span></div>
+<div class="legend"><span><i style="background:var(--navy)"></i><b id="lgA"></b></span><span id="lgBw"><i style="background:#e8702a"></i><span id="lgBl">最適ペア候補</span> <b id="lgB"></b></span></div>
 </div>
 <div>
 <div class="kpis">
@@ -177,10 +189,19 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 <label class="f" style="grid-column:1/-1">コースとペアでの役割<select id="fR"><option value="tM">M型(マネジメント職)・教える側</option><option value="tP">P型(プロフェッショナル職)・教える側</option><option value="lM">M型(マネジメント職)・教わる側</option><option value="lP">P型(プロフェッショナル職)・教わる側</option></select></label>
 <div class="days" id="days" aria-label="勤務する曜日"></div>
 </div>
-<div id="skills" style="margin-top:12px;display:grid;gap:2px"></div>
+<p class="skh" id="skh"></p>
+<div id="skills" style="display:grid;gap:2px"></div>
 <div class="full" id="full"></div>
 <div class="calc" id="calc"></div>
 </div>
+</section>
+
+<section class="card staff">
+<h2>希望する働き方を選んで、検索する</h2>
+<p class="sub">「なりたい自分」のグラフ、働ける時間帯、希望する働き方をそろえたら、検索を押してください。あなたが目標へ近づくための相手を、名前を伏せたまま探します。</p>
+<div class="chips" id="ws" role="group" aria-label="希望する働き方(複数選べます)"></div>
+<div class="btns"><button class="btn" id="go">この条件で検索する</button></div>
+<p class="note" id="goMsg" style="margin:8px 0 0"></p>
 </section>
 
 <section class="card staff">
@@ -234,20 +255,22 @@ const DN=["月","火","水","木","金","土","日"];
 const PAYG={1:220000,2:250000,3:290000,4:330000};
 const KN={full:"正社員(フルタイム)",short:"短時間正社員",re:"再雇用(嘱託)"};
 const RN={tM:"M型・教える側",tP:"P型・教える側",lM:"M型・教わる側",lP:"P型・教わる側"};
+const WS={short:"短時間正社員",full:"正社員(フルタイム)",local:"地域限定正社員",remote:"リモートワーク"};
 const CN={M:"M型(マネジメント職)",P:"P型(プロフェッショナル職)"};
 const RD={tM:"M型(マネジメント職)として、現場の運営を伝えたい",tP:"P型(プロフェッショナル職)として、専門技能を伝えたい",lM:"M型(マネジメント職)を目指し、現場の運営を学びたい",lP:"P型(プロフェッショナル職)を目指し、専門技能を学びたい"};
 const SEED=[
-{id:"A",note:"売場担当。早い時間帯に集中して働く",k:"short",g:1,s:"09:30",e:"15:00",d:[1,1,1,1,1,0,0],r:"lM",sk:[4,2,2,3,2]},
-{id:"B",note:"元売場責任者。クレーム対応と段取りに定評",k:"re",g:3,s:"10:00",e:"16:00",d:[1,1,0,1,1,0,0],r:"tM",sk:[5,5,3,2,4],kn:["A"]},
-{id:"C",note:"デザイン担当。午後から夕方に勤務",k:"short",g:1,s:"13:00",e:"18:00",d:[1,0,1,1,1,0,0],r:"lP",sk:[2,1,3,4,2]},
-{id:"D",note:"デザインチームの現役リーダー",k:"full",g:3,s:"09:00",e:"18:00",d:[1,1,1,1,1,0,0],r:"tP",sk:[3,3,5,3,3]},
-{id:"E",note:"元熟練職人。朝型で週3日勤務",k:"re",g:2,s:"08:30",e:"13:30",d:[0,1,1,0,1,1,0],r:"tP",sk:[3,2,5,2,5],kn:["C"]},
-{id:"F",note:"事務担当。平日の日中に勤務",k:"short",g:2,s:"09:00",e:"14:00",d:[1,1,1,1,1,0,0],r:"lM",sk:[3,2,2,4,1]}];
+{id:"A",note:"売場担当。早い時間帯に集中して働く",k:"short",g:1,s:"09:30",e:"15:00",d:[1,1,1,1,1,0,0],r:"lM",sk:[4,2,2,3,2],goal:[4,4,2,3,3],want:["local"],ws:["short","local"]},
+{id:"B",note:"元売場責任者。クレーム対応と段取りに定評",k:"re",g:3,s:"10:00",e:"16:00",d:[1,1,0,1,1,0,0],r:"tM",sk:[5,5,3,2,4],goal:[5,5,3,3,5],want:["short"],ws:["short","local"],kn:["A"]},
+{id:"C",note:"デザイン担当。午後から夕方に勤務",k:"short",g:1,s:"13:00",e:"18:00",d:[1,0,1,1,1,0,0],r:"lP",sk:[2,1,3,4,2],goal:[3,2,5,4,2],want:["short","remote"],ws:["short","remote"]},
+{id:"D",note:"デザインチームの現役リーダー",k:"full",g:3,s:"09:00",e:"18:00",d:[1,1,1,1,1,0,0],r:"tP",sk:[3,3,5,3,3],goal:[3,4,5,3,4],want:["remote"],ws:["full","remote"]},
+{id:"E",note:"元熟練職人。朝型で週3日勤務",k:"re",g:2,s:"08:30",e:"13:30",d:[0,1,1,0,1,1,0],r:"tP",sk:[3,2,5,2,5],goal:[3,2,5,3,5],want:["short","local"],ws:["short","local"],kn:["C"]},
+{id:"F",note:"事務担当。平日の日中に勤務",k:"short",g:2,s:"09:00",e:"14:00",d:[1,1,1,1,1,0,0],r:"lM",sk:[3,2,2,4,1],goal:[3,4,2,5,2],want:["full","local"],ws:["short","local"]}];
 const avatar=(n,lab)=>`<svg class="av" width="${n}" height="${n}" viewBox="0 0 100 100" role="img" aria-label="${lab}のアイコン"><rect width="100" height="100" fill="#e4e7ec"/><circle cx="50" cy="39" r="19" fill="#a9afba"/><path d="M14 100C14 76 30 63 50 63S86 76 86 100Z" fill="#a9afba"/></svg>`;
 const clone=o=>JSON.parse(JSON.stringify(o));
 let P;try{P=JSON.parse(localStorage.getItem("pairmatch-v1"))}catch(e){}
 if(!Array.isArray(P)||P.length!==SEED.length)P=clone(SEED);
-P.forEach(q=>{if(!Array.isArray(q.kn))q.kn=[]});
+P.forEach((q,i)=>{if(!Array.isArray(q.kn))q.kn=[];const sd=SEED[i];if(!Array.isArray(q.goal))q.goal=sd.goal.slice();if(!Array.isArray(q.want))q.want=sd.want.slice();if(!Array.isArray(q.ws))q.ws=sd.ws.slice()});
+let searched=false;
 const byId=id=>P.find(q=>q.id===id);const mutual=(a,b)=>a.kn.includes(b.id)&&b.kn.includes(a.id);
 let cur=0;
 let APR;try{APR=JSON.parse(localStorage.getItem("pairmatch-apr"))}catch(e){}if(!Array.isArray(APR))APR=[];
@@ -278,6 +301,24 @@ function score(a,b){
  const sSk=(fit*.6+T.sk[4]/5*.4)*40*(same?1:.6);
  return{L,T,type,idx,ov,cover,gap,same,sOv,sCv,sSk,tot:Math.round(sOv+sCv+sSk),shared:[0,1,2,3,4,5,6].filter(i=>L.d[i]&&T.d[i])}
 }
+function tov(a,b){let ov=0,cover=0;for(let i=0;i<7;i++){if(!a.d[i]||!b.d[i])continue;const as=toH(a.s),ae=toH(a.e),bs=toH(b.s),be=toH(b.e);ov+=Math.max(0,Math.min(ae,be)-Math.max(as,bs));if(be>ae&&bs<ae)cover+=Math.min(3,be-ae);else if(ae>be&&as<be)cover+=Math.min(3,ae-be)}return{ov,cover}}
+function sscore(p,o){
+ const want=p.goal.map((g,i)=>Math.max(0,g-p.sk[i])),tw=want.reduce((a,b)=>a+b,0);
+ let cov=0;const helps=[];want.forEach((w,i)=>{if(!w)return;const c=Math.min(w,Math.max(0,o.sk[i]-p.sk[i]));cov+=c;if(c>0)helps.push(i)});
+ const fSk=tw?cov/tw:0,{ov,cover}=tov(p,o),pw=hours(p).w||1;
+ const sSk=(fSk*.8+o.sk[4]/5*.2)*45,sOv=Math.min(1,ov/(pw*.6))*25,sCv=Math.min(1,cover/6)*10;
+ const hit=p.want.filter(x=>o.ws.includes(x)),sWs=p.want.length?hit.length/p.want.length*20:0;
+ return{o,want,tw,fSk,helps,ov,cover,hit,sSk,sOv,sCv,sWs,tot:Math.round(sSk+sOv+sCv+sWs)}}
+function srec(r){const o=r.o,t=[],nm=r.helps.map(i=>"「"+SK[i]+"」").join("");
+ if(!r.tw)t.push("なりたい自分のグラフが、いまの自分と同じです。伸ばしたいスキルを上げてみてください。");
+ else if(r.fSk>=.99)t.push(`あなたが伸ばしたい${nm}を、なりたい水準まで引き上げられる力を持つ方です。`);
+ else if(r.helps.length)t.push(`あなたが伸ばしたい${nm}で、一歩先を歩く方です。`);
+ else t.push("伸ばしたいスキルでは、あなたと同じくらいの力の方です。");
+ if(o.sk[4]>=4)t.push(`育成力が${o.sk[4]}と高く、教えることを得意としています。`);
+ if(r.hit.length)t.push(`あなたが目指す${r.hit.map(x=>"「"+WS[x]+"」").join("")}の働き方を、いま実践しています。`);
+ t.push(r.ov>0?`週${fmtH(r.ov)}、同じ時間帯に並んで働けます。`:"同じ時間帯に働く日はありません。");
+ if(r.cover>0)t.push(`どちらかが帰った後を、週${fmtH(r.cover)}引き継げます。`);
+ return t.join("")}
 function rec(r,p){const o=r.L===p?r.T:r.L,k=SK[r.idx],t=[];
  if(r.L===p){
   if(r.gap>=2&&r.gap<=3)t.push(`あなたが伸ばしたい「${k}」で、ちょうど${r.gap}段階先を歩く方です。`);
@@ -326,31 +367,36 @@ function render(){
  $("me").innerHTML=P.map((q,i)=>`<option value="${i}"${i===cur?" selected":""}>${q.id}さん(${RN[q.r]})</option>`).join("");
  $("roster").innerHTML=P.map((q,i)=>{const hh=hours(q);return`<button class="who" aria-pressed="${i===cur}" data-i="${i}">${avatar(48,q.id+"さん")}<span><b>${q.id}さん</b><span class="tag ${q.r[0]}">${q.r[0]==="t"?"教える":"教わる"}</span><small>${KN[q.k]}・${q.g}等級</small><small>${q.s}〜${q.e}/週${fmtH(hh.w)}</small></span></button>`}).join("");
  $("nm").textContent=vmode==="staff"?"あなた("+p.id+"さん)":p.id+"さん";$("nmav").innerHTML=avatar(72,p.id+"さん");$("nmtag").innerHTML=`<span class="tag ${p.r[0]}">${RN[p.r]}</span>`;$("nmsub").textContent=p.note+"。"+RD[p.r]+"。";
- $("lgA").textContent=p.id+"さん";$("lgBw").style.display=top?"":"none";if(top){const o=top.L===p?top.T:top.L;$("lgB").textContent=vmode==="staff"&&!mutual(p,o)?"(匿名)":o.id+"さん"}
+ $("lgA").textContent=p.id+"さん";$("lgBw").style.display=top?"":"none";if(vmode==="staff"){$("lgA").textContent="いまの自分";$("lgBl").textContent="なりたい自分";$("lgB").textContent="";$("lgBw").style.display=""}else{$("lgBl").textContent="最適ペア候補";if(top){const o=top.L===p?top.T:top.L;$("lgB").textContent=o.id+"さん"}}
  drawRadar();
  $("kW").textContent=fmtH(h.w);$("kM").textContent=fmtH(h.m);$("kP").textContent=yen(y.tot);
  $("fK").value=p.k;$("fG").value=p.g;$("fS").value=p.s;$("fE").value=p.e;$("fR").value=p.r;
  $("days").innerHTML=DN.map((d,i)=>`<button class="day" aria-pressed="${!!p.d[i]}" data-d="${i}">${d}</button>`).join("");
- $("skills").innerHTML=SK.map((n,i)=>`<label class="sk"><span>${n}</span><input type="range" min="1" max="5" step="1" value="${p.sk[i]}" data-s="${i}" aria-label="${n}"><output>${p.sk[i]}</output></label>`).join("");
+ const st=vmode==="staff",sv=st?p.goal:p.sk;
+ $("skh").innerHTML=st?`なりたい自分<small>(バーを動かして目標を決めます。いまの値は ${p.sk.join("・")})</small>`:"いまのスキル<small>(各5段階)</small>";
+ $("skills").innerHTML=SK.map((n,i)=>`<label class="sk"><span>${n}</span><input type="range" min="1" max="5" step="1" value="${sv[i]}" data-s="${i}" aria-label="${st?"なりたい自分の":""}${n}"><output>${sv[i]}</output></label>`).join("");
+ $("ws").innerHTML=Object.entries(WS).map(([k,v])=>`<button class="chip" aria-pressed="${p.want.includes(k)}" data-w="${k}">${v}</button>`).join("");
  const pct=Math.min(100,h.w/40*100);
  $("full").innerHTML=`フルタイム(週40時間)に対して <b>${Math.round(pct)}%</b>${h.w<40?`。あと週 ${fmtH(40-h.w)}で移行できます`:""}<div class="meter"><i style="width:${pct}%"></i></div>`;
  $("calc").innerHTML=`1日 ${fmtH(h.span)}(${h.br?"休憩"+fmtH(h.br)+"を除き":"休憩なしで"}実働 <b>${fmtH(h.daily)}</b>)× 週${h.days}日。<br>月給 = ${p.g}等級 ${yen(PAYG[p.g])} × ${p.k==="full"?"1":(y.ratio).toFixed(2)}${p.k==="re"?" × 0.8":""} = <b>${yen(y.base)}</b>${y.allow?` + ペア指導手当 <b>${yen(y.allow)}</b>`:""}。時給に直すと <b>${yen(y.hr)}</b>。`;
- renderKn(p,cs);renderSum();
+ renderKn(p);renderSum();
  $("pairH").textContent="人事から見た "+p.id+"さんのペアの提案";
  $("pairs").innerHTML=cs.length?cs.slice(0,3).map((r,i)=>pairCard(r,i===0)).join(""):`<p class="note">組める相手がいません。ペアでの役割を見直してください。</p>`;
 }
-function renderKn(p,cs){
+function renderKn(p){
  const got=P.filter(q=>q!==p&&q.kn.includes(p.id)&&!p.kn.includes(q.id)).length;
- $("knH").textContent="キニナルを送る";
- $("knSub").innerHTML=`見た目や肩書きに引かれて選ぶことのないよう、相手の名前・顔・アイコン・雇用区分は伏せ、スキルと働ける時間帯、M型かP型かだけを見て「キニナル」を押します。お互いに押したときだけ名前が明かされ、ペア候補として人事に届きます。`+(got?`<p class="inbox">あなたにキニナルを押した人が ${got}人います。誰かは、あなたも押すまで分かりません。</p>`:"");
- if(!cs.length){$("kn").innerHTML='<p class="note">いまの役割では、表示できる相手がいません。</p>';return}
- const idx=cs.map(r=>{const o=r.L===p?r.T:r.L;return{r,o}}).sort((x,y)=>x.o.id<y.o.id?-1:1);
- $("kn").innerHTML=idx.map(({r,o},n)=>{const m=mutual(p,o),on=p.kn.includes(o.id);
+ $("knH").textContent="検索結果";
+ $("knSub").innerHTML=`見た目や肩書きに引かれて選ぶことのないよう、相手の名前・顔・アイコン、再雇用かどうかといった区分は伏せています。スキル、働ける時間帯、いまの働き方だけを見て「キニナル」を押してください。お互いに押したときだけ名前が明かされ、ペア候補として人事に届きます。`+(got?`<p class="inbox">あなたにキニナルを押した人が ${got}人います。誰かは、あなたも押すまで分かりません。</p>`:"");
+ $("goMsg").textContent=searched?"":"条件を変えたら、もう一度「検索する」を押してください。";
+ if(!searched){$("kn").innerHTML='<p class="note" style="grid-column:1/-1">まだ検索していません。上で条件をそろえて「この条件で検索する」を押すと、ここに相手が表示されます。</p>';return}
+ const rs=P.filter(q=>q!==p).map(o=>sscore(p,o)).sort((x,y)=>y.tot-x.tot);
+ $("kn").innerHTML=rs.map((r,n)=>{const o=r.o,m=mutual(p,o),on=p.kn.includes(o.id);
   const days=DN.filter((_,i)=>o.d[i]).join("・");
-  return`<div class="kc${m?" match":""}"><header>${m?avatar(40,o.id+"さん"):`<span class="no" aria-hidden="true">${n+1}</span>`}<div><b>${m?esc(o.id)+"さん":"匿名の社員 No."+(n+1)}</b><br><span class="tag ${o.r[0]}" style="margin:0">${RN[o.r]}</span></div></header>
-<div class="mini">${SK.map((k,i)=>`<span style="white-space:nowrap">${k}</span><i style="width:${o.sk[i]*20}%"></i><b style="text-align:right;color:var(--ink)">${o.sk[i]}</b>`).join("")}</div>
-<p class="rec">${esc(rec(r,p))}</p>
-<div style="font-size:13.5px">勤務 ${days||"なし"} ${o.s}〜${o.e}・相性 ${r.tot}点</div>
+  return`<div class="kc${m?" match":""}"><header>${m?avatar(40,o.id+"さん"):`<span class="no" aria-hidden="true">${n+1}</span>`}<div><b>${m?esc(o.id)+"さん":"候補 "+(n+1)+"位"}</b><br><span class="tag ${o.r[0]}" style="margin:0">${RN[o.r]}</span></div><div style="margin-left:auto;text-align:right"><b style="font-size:24px;color:var(--navy)">${r.tot}</b><small style="display:block;font-size:12.5px;color:var(--muted)">/100点</small></div></header>
+<div class="mini">${SK.map((k,i)=>`<span style="white-space:nowrap"${r.want[i]?' class="w"':""}>${k}</span><i style="width:${o.sk[i]*20}%"></i><b style="text-align:right;color:var(--ink)">${o.sk[i]}</b>`).join("")}</div>
+<p class="rec">${esc(srec(r))}</p>
+<div style="font-size:13.5px">勤務 ${days||"なし"} ${o.s}〜${o.e}<br>働き方 ${o.ws.map(x=>WS[x]).join("・")}</div>
+<div style="font-size:12.5px;color:var(--muted)">スキル ${Math.round(r.sSk)}/45・時間 ${Math.round(r.sOv+r.sCv)}/35・働き方 ${Math.round(r.sWs)}/20</div>
 ${m?'<p class="inbox" style="margin:0">お互いにキニナルが届きました。ペア候補として人事に届いています。</p>':""}
 <button class="knb" aria-pressed="${on}" data-k="${esc(o.id)}">${on?"♥ キニナル済み":"♡ キニナル"}</button></div>`}).join("")}
 $("kn").addEventListener("click",e=>{const b=e.target.closest(".knb");if(!b)return;const p=P[cur],id=b.dataset.k;const i=p.kn.indexOf(id);if(i<0)p.kn.push(id);else p.kn.splice(i,1);upd()});
@@ -361,20 +407,22 @@ function renderSum(){
  const row=(r,kind)=>{const ok=APR.includes(pk(r));return`<div class="srow${ok?" ok":""}"><b>${r.L.id}さん × ${r.T.id}さん</b><span class="tag ${kind==="m"?"l":"t"}" style="margin:0">${kind==="m"?"相互キニナル成立":"人事の推奨(本人へ候補として通知)"}</span><span class="sp">${CN[r.type]}・${r.tot}点・重なり 週${fmtH(r.ov)}</span><button class="lnk" data-v="${P.indexOf(r.L)}">詳しく見る</button>${kind==="m"?`<button class="btn${ok?" ghost":""}" data-a="${pk(r)}">${ok?"承認を取り消す":"このペアを承認する"}</button>`:""}</div>`};
  $("sum").innerHTML=(mu.length?mu.map(r=>row(r,"m")).join(""):'<p class="note">まだ成立したペアはありません。</p>')+(recs.length?`<p class="note" style="margin:6px 0 0">本人の合意を待つ推奨</p>`+recs.map(r=>row(r,"r")).join(""):"")}
 $("sum").addEventListener("click",e=>{const a=e.target.closest("[data-a]"),v=e.target.closest("[data-v]");if(a){const k=a.dataset.a,i=APR.indexOf(k);if(i<0)APR.push(k);else APR.splice(i,1);upd()}else if(v){cur=+v.dataset.v;render();$("pairH").scrollIntoView({behavior:"smooth"})}});
-$("me").addEventListener("change",e=>{cur=+e.target.value;render()});
+$("me").addEventListener("change",e=>{cur=+e.target.value;searched=false;render()});
+$("ws").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const w=P[cur].want,k=b.dataset.w,i=w.indexOf(k);if(i<0)w.push(k);else w.splice(i,1);searched=false;upd()});
+$("go").addEventListener("click",()=>{if(!P[cur].want.length){$("goMsg").textContent="希望する働き方を、一つ以上選んでください。";return}searched=true;render();$("knH").scrollIntoView({behavior:"smooth"})});
 const setMode=m=>{vmode=m;try{history.replaceState(null,"","#"+m)}catch(e){location.hash=m}render()};
 $("tStaff").addEventListener("click",()=>setMode("staff"));$("tHr").addEventListener("click",()=>setMode("hr"));
 window.addEventListener("hashchange",()=>{vmode=hm();render()});
 $("tGd").addEventListener("click",()=>setMode("guide"));
 const svgR=$("radar");
-function drawRadar(){const p=P[cur],top=cands(p)[0];const W=svgR.clientWidth,H=svgR.clientHeight;if(!W)return;svgR.setAttribute("viewBox",`0 0 ${W} ${H}`);svgR.style.color="var(--ink)";svgR.innerHTML=radar(W,H,p.sk,top?(top.L===p?top.T:top.L).sk:null,0,"var(--navy)")}
+function drawRadar(){const p=P[cur],top=cands(p)[0];const W=svgR.clientWidth,H=svgR.clientHeight;if(!W)return;svgR.setAttribute("viewBox",`0 0 ${W} ${H}`);svgR.style.color="var(--ink)";svgR.innerHTML=radar(W,H,p.sk,vmode==="staff"?p.goal:top?(top.L===p?top.T:top.L).sk:null,0,"var(--navy)")}
 const ro=new ResizeObserver(drawRadar);ro.observe(svgR);
 const upd=()=>{save();render()};
 $("roster").addEventListener("click",e=>{const b=e.target.closest(".who");if(b){cur=+b.dataset.i;render()}});
-$("days").addEventListener("click",e=>{const b=e.target.closest(".day");if(b){const i=+b.dataset.d;P[cur].d[i]=P[cur].d[i]?0:1;upd()}});
-$("skills").addEventListener("input",e=>{const i=e.target.dataset.s;if(i!==undefined){P[cur].sk[i]=+e.target.value;save();e.target.nextElementSibling.textContent=e.target.value;drawRadar();const cs=cands(P[cur]);$("pairs").innerHTML=cs.slice(0,3).map((r,j)=>pairCard(r,j===0)).join("")}});
+$("days").addEventListener("click",e=>{const b=e.target.closest(".day");if(b){searched=false;const i=+b.dataset.d;P[cur].d[i]=P[cur].d[i]?0:1;upd()}});
+$("skills").addEventListener("input",e=>{const i=e.target.dataset.s;if(i!==undefined){if(vmode==="staff"){P[cur].goal[i]=+e.target.value;searched=false}else P[cur].sk[i]=+e.target.value;save();e.target.nextElementSibling.textContent=e.target.value;drawRadar();const cs=cands(P[cur]);$("pairs").innerHTML=cs.slice(0,3).map((r,j)=>pairCard(r,j===0)).join("")}});
 $("skills").addEventListener("change",render);
-[["fK","k"],["fG","g"],["fS","s"],["fE","e"],["fR","r"]].forEach(([id,key])=>$(id).addEventListener("change",e=>{let v=e.target.value;if(!v)return;if(key==="g")v=+v;if(key==="e"&&toH(v)<=toH(P[cur].s))return render();if(key==="s"&&toH(v)>=toH(P[cur].e))return render();P[cur][key]=v;if(key==="k"&&v==="full"){P[cur].s="09:00";P[cur].e="18:00";P[cur].d=[1,1,1,1,1,0,0]}upd()}));
+[["fK","k"],["fG","g"],["fS","s"],["fE","e"],["fR","r"]].forEach(([id,key])=>$(id).addEventListener("change",e=>{searched=false;let v=e.target.value;if(!v)return;if(key==="g")v=+v;if(key==="e"&&toH(v)<=toH(P[cur].s))return render();if(key==="s"&&toH(v)>=toH(P[cur].e))return render();P[cur][key]=v;if(key==="k"&&v==="full"){P[cur].s="09:00";P[cur].e="18:00";P[cur].d=[1,1,1,1,1,0,0]}upd()}));
 $("reset").addEventListener("click",()=>{P=clone(SEED);APR=[];upd()});
 const today=()=>{const d=new Date();return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
 function sheet(p){
