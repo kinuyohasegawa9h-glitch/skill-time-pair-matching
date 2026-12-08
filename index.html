@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>スキルと時間のペア・マッチング</title>
+<title>キャリアデザイン・マッチング β版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@ body[data-mode=staff] .hr,body[data-mode=hr] .staff,body[data-mode=guide] .staff
 </head>
 <body>
 <header class="top">
-<h1>スキルと時間で組む、ペア・マッチング</h1>
+<h1>キャリアデザイン・マッチング <span style="font-size:.55em;font-weight:500;border:1.5px solid rgba(255,255,255,.7);border-radius:6px;padding:1px 8px;vertical-align:.3em">β版</span></h1>
 <p>働ける時間に制約のある社員と、教える力を持つ社員を、時間帯の重なりとスキルの差から結びます。主役は社員本人です。名前も顔も伏せたまま、仕事の中身だけを見て「キニナル」を送り合い、互いに通じたペアを人事が支えます。家族構成や年齢などの属性は、入力にも条件にも用いません。</p>
 <nav class="tabs" role="tablist" aria-label="画面の切り替え"><button class="tab" role="tab" id="tStaff" data-m="staff">社員本人モード<small>ペアを探す</small></button><button class="tab" role="tab" id="tHr" data-m="hr">人事・管理者モード<small>承認と労務の試算</small></button><button class="tab" role="tab" id="tGd" data-m="guide">使い方<small>はじめての方へ</small></button></nav>
 </header>
@@ -427,7 +427,7 @@ $("reset").addEventListener("click",()=>{P=clone(SEED);APR=[];upd()});
 const today=()=>{const d=new Date();return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
 function sheet(p){
  const h=hours(p),y=pay(p),cs=cands(p).slice(0,2),top=cs[0];const oth=top?(top.L===p?top.T:top.L):null;
- return`<div class="sheet"><h1><span>社内スキル・マッチング ステータスシート</span><span>${today()}</span></h1>
+ return`<div class="sheet"><h1><span>キャリアデザイン・マッチング β版 ステータスシート</span><span>${today()}</span></h1>
 <div style="display:flex;align-items:center;gap:16px;margin-top:18px">${avatar(84,p.id+"さん")}<h2 style="margin:0">${p.id}さん <span class="tag ${p.r[0]}">${RN[p.r]}</span></h2></div><div style="color:#5a6578">${esc(p.note)}。${RD[p.r]}。</div>
 <div class="g2"><svg width="400" height="280" viewBox="0 0 400 280" style="color:#16213a">${radar(400,280,p.sk,oth?oth.sk:null,1)}</svg>
 <table><tbody><tr><th>雇用区分</th><td>${KN[p.k]}・${p.g}等級</td></tr><tr><th>勤務曜日</th><td>${DN.filter((_,i)=>p.d[i]).join("・")||"なし"}</td></tr><tr><th>勤務時間</th><td>${p.s}〜${p.e}(実働 ${fmtH(h.daily)})</td></tr>
