@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひとり親のライフプラン試算</title>
+<meta name="claude:search" content="ひとり親向けのかんたんライフプラン試算。年収、養育費、子どもの年齢と進路、貯金と毎月の貯金額を入れると、児童扶養手当の月額、働き控えになっていないかのチェック、ひとりで子育てを終えた60歳時点の貯金と年金を、このまま非正規の場合と正社員になった場合で比べて表示する。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--sub:light-dark(#4a5560,#a9b6bf);
+--panel:light-dark(#e3ecf0,#1a2830);--line:light-dark(#c9d5db,#2c3d47);
+--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6bb3d4);--card:light-dark(#ffffff,#13212a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif JP",serif;font-weight:700;line-height:1.25;margin:0}
+h1{font-size:clamp(26px,4vw,40px)}
+h2{font-size:clamp(20px,2.6vw,25px);margin-bottom:10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.top{padding:22px 0 16px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;margin-bottom:10px}
+.lead{color:var(--sub);margin:6px 0 0;max-width:46em}
+main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;padding:22px 0 40px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--panel);padding:18px;align-self:start}
+label{display:block;font-size:14px;color:var(--sub);margin:10px 0 3px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.unit{display:flex;align-items:center;gap:6px}.unit span{font-size:14px;color:var(--sub);white-space:nowrap}
+.kid{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:end;margin-bottom:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.ck{display:flex;gap:8px;align-items:center;color:var(--ink);min-height:44px}.ck input{width:20px;min-height:20px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:36px}
+.finding{font-family:"Noto Serif JP",serif;font-size:clamp(19px,2.4vw,25px);line-height:1.55;margin:0 0 18px}
+.finding em{font-style:normal;color:var(--red)}.finding strong{color:var(--slate)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px;border-top:2px solid var(--ink);margin-bottom:26px}
+.kpi{padding:12px 0;border-bottom:1px solid var(--line)}
+.k{font-size:14px;color:var(--sub)}
+.v{font-size:clamp(26px,3.2vw,34px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.v small{font-size:15px;font-weight:500}
+.d{font-size:14px}
+.a{color:var(--red)}.c{color:var(--slate)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:4px 0 6px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+svg{display:block;width:100%;height:300px;overflow:visible}
+svg text{font:12px "Noto Sans JP",sans-serif;fill:var(--sub)}
+section{margin-top:30px}
+.note{font-size:14px;color:var(--sub)}
+.check{background:var(--panel);padding:16px 18px}
+.check p{margin:0 0 12px}
+.bars{display:grid;gap:8px}
+.big{font-size:17px;margin:0 0 14px}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.ladder{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 16px}
+.ladder li{flex:1 1 150px;background:var(--card);border-left:4px solid var(--slate);padding:8px 10px;font-size:15px}
+.ladder li:first-child{border-color:var(--red)}
+.ladder b{display:block;font-size:13px;color:var(--sub)}
+.caution{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--red);background:var(--card);font-size:14px}
+.check a,.note a{color:var(--slate)}
+.routes>div{border-top:4px solid var(--slate);padding-top:8px}
+.routes h3{margin:0 0 4px;font-size:17px;color:var(--slate)}
+.routes p{margin:0;font-size:15px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.track{height:22px;background:var(--card);position:relative}
+.fill{height:100%;background:var(--slate)}
+.lost{position:absolute;top:0;height:100%;background:repeating-linear-gradient(45deg,var(--red) 0 4px,transparent 4px 8px);opacity:.8}
+@media(max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr)}.bar span:last-child{grid-column:2}}
+ul.src{font-size:14px;color:var(--sub);padding-left:1.2em}
+ul.src a{color:var(--slate)}
+footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<span class="tab">ライフプラン試算</span>
+<h1>ひとりで子育てを終えたとき、<br>60歳のわたしはどうなっているか</h1>
+<p class="lead">年収と子どもの年齢を入れるだけで、児童扶養手当、働き控えになっていないか、そこから抜け出す道、60歳の貯金と年金がわかります。「このまま」と「正社員になった場合」を比べます。</p>
+</div></header>
+
+<div class="wrap"><main>
+<aside>
+<form id="f" onsubmit="return false">
+<div class="row">
+<div><label for="age">あなたの年齢</label><div class="unit"><input id="age" type="number" min="18" max="59"><span>歳</span></div></div>
+<div><label for="emp">いまの働き方</label><select id="emp"><option value="part">パート・アルバイト</option><option value="keiyaku">契約社員</option><option value="haken">派遣社員</option><option value="sei">正社員</option><option value="free">フリーランス・自営</option><option value="student">社会人学生(学びながら)</option><option value="none">働いていない</option><option value="kaji">家事手伝い</option></select></div>
+</div>
+<div id="incBox"><label for="inc" id="incL">年収(額面・税込み)</label><div class="unit"><input id="inc" type="number" min="0" step="1"><span>万円</span></div></div>
+<div id="stuBox"><label for="stuY">学び終わるまで、あと</label><div class="unit"><input id="stuY" type="number" min="1" max="4" step="1"><span>年</span></div>
+<label class="ck"><input type="checkbox" id="kyufu">高等職業訓練促進給付金を受けている</label></div>
+<p class="note" id="kajiNote">実家で暮らしているなら、「くわしい条件」に祖父母の年収を入れてください。手当の判定に使います。</p>
+<label for="yoiku">養育費(月・子ども全員分)</label><div class="unit"><input id="yoiku" type="number" min="0" step="0.5"><span>万円</span></div>
+
+<label>子どもの年齢と、希望する進路</label>
+<div id="kids"></div>
+<div class="btns"><button type="button" id="add">子どもを追加</button><button type="button" id="del">減らす</button></div>
+
+<div class="row">
+<div><label for="sav">いまの貯金</label><div class="unit"><input id="sav" type="number" min="0" step="10"><span>万円</span></div></div>
+<div><label for="mon">毎月の貯金額</label><div class="unit"><input id="mon" type="number" step="0.5"><span>万円</span></div></div>
+</div>
+<label for="sei" id="seiL">正社員(フルタイム)になったときの年収</label><div class="unit"><input id="sei" type="number" min="0" step="10"><span>万円</span></div>
+
+<details><summary>くわしい条件(なくても計算できます)</summary>
+<label for="gp">同居している祖父母の年収(多い方・年金含む)</label><div class="unit"><input id="gp" type="number" min="0" step="10"><span>万円</span></div>
+<p class="note">同居していなければ0のまま。所得が一定以上だと児童扶養手当は出ません。</p>
+<label for="ded">そのほかの控除(医療費控除など・年)</label><div class="unit"><input id="ded" type="number" min="0" step="1"><span>万円</span></div>
+</details>
+<div class="btns"><button type="button" id="reset">見本に戻す</button></div>
+<p class="note">金額は今のお金の価値で計算します。入力はこのブラウザにだけ残ります。</p>
+</form>
+</aside>
+
+<div>
+<p class="finding" id="finding"></p>
+<div class="kpis" id="kpis"></div>
+
+<section style="margin-top:0">
+<h2>働き控えチェック</h2>
+<div class="check" id="check"></div>
+</section>
+
+<section>
+<h2>では、どうすれば突破できるか</h2>
+<div id="break"></div>
+</section>
+
+<section>
+<h2>60歳までの貯金</h2>
+<div class="legend"><span><i style="background:var(--red)"></i>このまま(いまの年収のまま)</span><span id="lgC"><i style="background:var(--slate)"></i>正社員になった場合</span></div>
+<svg id="ch" role="img" aria-label="60歳までの貯金の推移"></svg>
+<p class="note">正社員の場合は、末の子が小学生のうちは短時間(年収の4分の3)、中学生からフルタイム、60歳からは7割の給与と仮定。増えた手取りはそのまま貯金に回すとしています。</p>
+</section>
+
+<section>
+<details><summary>計算のしかたと出典</summary>
+<ul class="src">
+<li>児童扶養手当は令和8年度の額と計算式で計算: 所得=年収−給与所得控除−10万円+養育費×0.8−8万円−そのほかの控除。所得制限は扶養1人で全部支給107万円・一部支給246万円未満(1人増すごとに38万円、16〜22歳の子は1人15万円加算)。子1人・養育費なしなら、全部支給は年収およそ190万円まで、一部支給はおよそ385万円まで。一部支給は 48,050円−(所得−限度額)×0.0264029、第2子以降は 11,350円−(所得−限度額)×0.0040719。同居の祖父母の所得が236万円以上なら支給なし。</li>
+<li>児童手当は0〜2歳月1.5万円、3歳〜高校生年代月1万円、第3子以降月3万円。18歳の年度末で手当と養育費が終わると仮定。</li>
+<li>手取りは、年収106万円以上で社会保険料 約15%(40〜64歳は約15.6%)、所得税・住民税はひとり親控除と扶養控除で概算。ひとり親は所得135万円以下で住民税非課税。</li>
+<li>教育費は小中高を公立とし、文部科学省「子供の学習費調査」(令和5年度)の平均。専門学校・短大は初年度130万・2年目100万円、国公立大は初年度82万・以降54万円、私立大は初年度136万・以降112万円に教材・通学費 年25万円(自宅通学)。大学・専門学校は住民税の額に応じて修学支援新制度(授業料減免・給付型奨学金)を見込む。</li>
+<li>貯金は「毎月の貯金額」をもとに、将来の手取り・手当・教育費が今と比べて増減した分を足し引きしています。子が独立すると生活費が月3万円減ると仮定。</li>
+<li>年金は老齢基礎年金を満額 月70,608円(令和8年度)、厚生年金は 加入した年の年収の合計×5.481/1000。これまでは22歳から今までの半分の期間、月給20万円で加入していたと仮定。65歳まで働き、手取りは約9割で表示。</li>
+<li>フリーランス・自営は所得をそのまま使い、国民健康保険(軽減つき概算)と国民年金(住民税非課税なら免除と仮定)。働いていない場合も同様。社会人学生の高等職業訓練促進給付金は非課税世帯 月10万円・課税世帯 月7万500円、最後の1年は月4万円加算で、収入には数えません。</li>
+<li>目安の試算です。実際の手当や税は自治体や家族の状況で変わります。</li>
+</ul>
+<ul class="src">
+<li><a href="https://www.pref.osaka.lg.jp/kateishien/teate/jifu.html">児童扶養手当(令和8年4月以降の額・所得制限・計算式)</a></li>
+<li><a href="https://www.mext.go.jp/b_menu/toukei/chousa03/gakushuuhi/1268091.htm">文部科学省 子供の学習費調査</a> / <a href="https://www.mext.go.jp/a_menu/koutou/hutankeigen/index.htm">高等教育の修学支援新制度</a></li>
+<li><a href="https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202604/0401.html">日本年金機構 令和8年度の年金額</a></li>
+</ul>
+</details>
+</section>
+</div>
+</main></div>
+<footer><div class="wrap">ひとり親の短時間正社員スキーム研究のための試算ツール(β版)。見本の値は架空の家庭です。</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={age:35,emp:'part',stuY:2,kyufu:true,inc:160,yoiku:2,kids:[{age:5,path:'koku'}],sav:100,mon:1,sei:400,gp:0,ded:0};
+const F=['age','emp','stuY','inc','yoiku','sav','mon','sei','gp','ded'];
+const PATHS={hs:'高校まで',sen:'専門学校・短大',koku:'国公立大',shi:'私立大'};
+const YEARS={hs:0,sen:2,koku:4,shi:4};
+const KEY='lifeplan-simple-v2';
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.kids)st=structuredClone(DEF);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+function kidsUI(){$('kids').innerHTML=st.kids.map((k,i)=>`<div class="kid"><div class="unit"><input aria-label="${i+1}人目の年齢" data-i="${i}" data-k="age" type="number" min="0" max="22" value="${k.age}"><span>歳</span></div>
+<select aria-label="${i+1}人目の進路" data-i="${i}" data-k="path">${Object.entries(PATHS).map(([v,t])=>`<option value="${v}"${k.path==v?' selected':''}>${t}</option>`).join('')}</select></div>`).join('')}
+function fill(){F.forEach(f=>$(f).value=st[f]??DEF[f]);$('kyufu').checked=st.kyufu??true;kidsUI()}
+const KIND=e=>e=='free'?'jiei':e=='none'||e=='kaji'?'none':'kyuyo';
+function ui(){const e=st.emp;$('incBox').hidden=KIND(e)=='none';$('stuBox').hidden=e!='student';$('kajiNote').hidden=e!='kaji';
+ $('incL').textContent=e=='free'?'年間の所得(売上−経費)':e=='student'?'アルバイトなどの年収':'年収(額面・税込み)';
+ $('seiL').textContent=e=='student'?'学び終えて正社員になったときの年収':'正社員(フルタイム)になったときの年収'}
+
+const kk=g=>g<=1900000?Math.min(g,650000):g<=3600000?g*.3+80000:g<=6600000?g*.2+440000:g<=8500000?g*.1+1100000:1950000;
+const kiso=s=>s<=1320000?950000:s<=3360000?880000:s<=4890000?680000:s<=6550000?630000:580000;
+const itax=x=>x<=0?0:Math.floor((x<=1950000?x*.05:x<=3300000?x*.1-97500:x<=6950000?x*.2-427500:x*.23-636000)*1.021);
+function calc(gross,ages,age,pension,kind='kyuyo'){
+ const home=ages.filter(a=>a>=0&&a<=22);
+ const u18=ages.filter(a=>a>=0&&a<=17);
+ const enrolled=kind=='kyuyo'&&gross>=1060000;
+ const ky=kind=='jiei'?gross:kind=='none'?0:Math.max(0,gross-kk(gross));
+ const n0=1+ages.filter(a=>a>=0&&a<=22).length;
+ let si=enrolled?gross*(age>=40&&age<65?.156:.148):0;
+ if(!enrolled&&age<65){const red=ky<=430000?.3:ky<=430000+305000*n0?.5:ky<=430000+560000*n0?.8:1;
+  si=Math.min(Math.max(0,ky-430000)*.09+(45000*n0+30000)*red,1060000)+(ky>1350000&&age<60?17920*12:0);}
+ let dI=0,dR=0;home.forEach(a=>{if(a>=19){dI+=630000;dR+=450000}else if(a>=16){dI+=380000;dR+=330000}});
+ const hikazei=ky<=1350000;
+ const tax=ky?itax(ky-kiso(ky)-350000-dI-si-st.ded*1e4):0;
+ const kz=Math.max(0,ky-730000-dR-si-st.ded*1e4);
+ const jumin=hikazei?0:Math.max(0,Math.floor(kz*.1-2500))+5000;
+ const yoiku=u18.length?st.yoiku*1e4*12:0;
+ let jidou=0;[...home].sort((x,y)=>y-x).forEach((a,i)=>{if(a<=17)jidou+=i>=2?30000:a<3?15000:10000});
+ let jifu=0;const n=u18.length;
+ const gpS=st.gp>0?Math.max(0,st.gp*1e4-kk(st.gp*1e4)-100000-80000):0;
+ if(n&&gpS<2360000){
+  const s=Math.max(0,ky-(kind=='kyuyo'?100000:0))+yoiku*.8-80000-st.ded*1e4;
+  const add=150000*home.filter(a=>a>=16).length;
+  const full=690000+380000*home.length+add,part=2080000+380000*home.length+add;
+  if(s<full)jifu=48050+11350*(n-1);
+  else if(s<part){const o=s-full;jifu=Math.max(11340,48050-Math.round((o*.0264029+10)/10)*10)+(n-1)*Math.max(5680,11350-Math.round((o*.0040719+10)/10)*10)}
+ }
+ const work=gross-si-tax-jumin;
+ const ratio=hikazei?1:kz*.06<51300?2/3:kz*.06<154500?1/3:0;
+ return {work,si,jifu,jidou,yoiku,take:work+(jifu+jidou)*12+yoiku+(pension||0),enrolled,hikazei,ratio};
+}
+function edu(k,a,c){
+ if(a<0)return 0;if(a<=2)return c.hikazei?0:240000;if(a<=5)return 150000;
+ if(a<=11)return 336000;if(a<=14)return 542000;if(a<=17)return 598000;
+ const y=a-18;if(y>=YEARS[k.path])return 0;
+ const T={sen:[1300000,1000000,590000,160000,38300],koku:[818000,536000,536000,282000,29200],shi:[1364000,1124000,700000,260000,38300]}[k.path];
+ let v=(y?T[1]:T[0])+250000;v-=c.ratio*(Math.min(y?T[1]:T[0],T[2]+(y?0:T[3]))+T[4]*12);return Math.max(0,v);
+}
+const indep=(k,a)=>a>=18+YEARS[k.path];
+function sim(mode){
+ const rows=[];let sav=st.sav*1e4,acc=Math.max(0,st.age-22)/2*2400000,pen=0;
+ const c0=calc(KIND(st.emp)=='none'?0:st.inc*1e4,st.kids.map(k=>k.age),st.age,0,KIND(st.emp));if(st.emp=='student'&&st.kyufu)c0.take+=(c0.hikazei?100000:70500)*12+(st.stuY==1?480000:0);
+ const base={take:c0.take,edu:st.kids.reduce((s,k)=>s+edu(k,k.age,c0),0),ind:st.kids.filter(k=>indep(k,k.age)).length};
+ for(let age=st.age;age<=90;age++){
+  const t=age-st.age,ages=st.kids.map(k=>k.age+t),young=Math.min(...ages);
+  let g=0,kind=KIND(st.emp),kf=0;
+  const studying=st.emp=='student'&&t<st.stuY;
+  if(age<65){
+   if(mode=='A'||studying)g=kind=='none'?0:st.inc*1e4;
+   else{kind='kyuyo';g=st.sei*1e4*(young<12&&st.emp!='student'?.75:1)*(age>=60?.7:1)}
+  }
+  if(age==65)pen=(70608*12+acc*.005481)*.9;
+  const c=calc(g,ages,age,age>=65?pen:0,kind);
+  if(studying&&st.kyufu){kf=(c.hikazei?100000:70500)*12+(t==st.stuY-1?480000:0);c.take+=kf}
+  if(c.enrolled&&age<65)acc+=Math.min(g,9000000);
+  const e=st.kids.reduce((s,k,i)=>s+edu(k,ages[i],c),0);
+  const ind=st.kids.filter((k,i)=>indep(k,ages[i])).length;
+  const net=st.mon*12e4+(c.take-base.take)-(e-base.edu)+(ind-base.ind)*360000;
+  if(age>st.age)sav+=net;
+  rows.push({age,sav,pen});
+ }
+ return rows;
+}
+
+const man=v=>Math.round(v/1e4).toLocaleString();
+const yen=v=>v<0?'マイナス'+man(-v)+'万円':man(v)+'万円';
+const m1=v=>(Math.round(v/1e3)/10).toLocaleString();
+let RA,RC;
+function render(){
+ RA=sim('A');RC=sim('C');
+ const at=(R,a)=>R.find(r=>r.age==a)||R[0];
+ const dry=R=>{const r=R.find(r=>r.sav<0);return r?r.age:null};
+ const curInc=KIND(st.emp)=='none'?0:st.inc*1e4;
+ const now=calc(curInc,st.kids.map(k=>k.age),st.age,0,KIND(st.emp));
+ const youngest=Math.min(...st.kids.map(k=>k.age));
+ const a60=at(RA,60).sav,c60=at(RC,60).sav,pA=at(RA,65).pen/12,pC=at(RC,65).pen/12;
+ const showC=st.emp!='sei';
+ let h=`ひとりで子育てを終えた60歳のとき、このままだと貯金は<em>${yen(a60)}</em>、65歳からの年金は<em>月${m1(pA)}万円</em>。`;
+ h+=dry(RA)?`<em>${dry(RA)}歳で貯金が底をつきます</em>。`:`90歳まで貯金はもちます。`;
+ if(showC)h+=`${st.emp=='student'?'学び終えて正社員になれば':'正社員になれば'}、60歳の貯金は<strong>${yen(c60)}</strong>、年金は<strong>月${m1(pC)}万円</strong>になります。`;
+ $('finding').innerHTML=h;
+ const n18=st.kids.filter(k=>k.age<=17).length;
+ const lost=now.jifu+now.jidou+(n18?st.yoiku*1e4:0);
+ const kind=now.jifu?(now.jifu>=48050+11350*(n18-1)?'全部支給':'一部支給'):'支給なし';
+ $('kpis').innerHTML=[
+  ['児童扶養手当(いま・月)',`${now.jifu.toLocaleString()}<small>円</small>`,kind,''],
+  ['児童手当(いま・月)',`${now.jidou.toLocaleString()}<small>円</small>`,'',''],
+  [`末の子が18歳の年度末(あなたが${st.age+18-youngest}歳)で`,`−${m1(lost)}<small>万円/月</small>`,'手当と養育費がなくなる','a'],
+  ['65歳からの年金(月)',`${m1(pA)}<small>万円</small>`,showC?`正社員なら ${m1(pC)}万円`:'','a'],
+ ].map(([k,v,d,cl])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${cl}">${v}</div><div class="d c">${d}</div></div>`).join('');
+ $('lgC').hidden=!showC;
+ check(curInc);draw();save();
+}
+function check(cur){
+ const ages=st.kids.map(k=>k.age),kind=KIND(st.emp)=='none'?'kyuyo':KIND(st.emp);
+ const steps=[0,30,60,100].map(d=>{const c=calc(cur+d*1e4,ages,st.age,0,d||KIND(st.emp)!='none'?kind:'none');return {d,take:c.take,jifu:c.jifu,si:c.si}});
+ const b=steps[0],mx=steps[0].take+1e6,s30=steps[1],kept=(s30.take-b.take)/300000;
+ let msg;
+ if(b.jifu>0&&kept<.75)msg=`<p><b class="a">いまは「働き控え」になりやすい位置です。</b>年収を30万円増やしても、児童扶養手当が月${(b.jifu-s30.jifu).toLocaleString()}円減り、税と社会保険も増えるため、手元に増えるのは<b>${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)</b>だけです。働く時間を増やすほど損に見えるのは、あなたのせいではなく制度のしくみです。ただし、この手当は末の子が18歳になると終わります。</p>`;
+ else if(b.jifu>0)msg=`<p>年収を30万円増やすと、手元に増えるのは${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)です。手当は減りますが、働いた分の多くは手元に残ります。</p>`;
+ else msg=`<p>いまの年収では児童扶養手当が出ていないので、働き控えの影響は受けていません。年収を30万円増やすと、手元に${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)増えます。</p>`;
+ const bars=steps.map(s=>{const w=s.take/mx*100,l=s.d?Math.max(0,s.d*1e4-(s.take-b.take))/mx*100:0;
+  return `<div class="bar"><span>${s.d?'年収 +'+s.d+'万円':'いまの年収'}</span><div class="track"><div class="fill" style="width:${w}%"></div>${l?`<div class="lost" style="left:${w}%;width:${Math.min(l,100-w)}%"></div>`:''}</div><span>手元 ${man(s.take)}万円/年</span></div>`}).join('');
+ $('check').innerHTML=msg+`<div class="bars">${bars}</div><p class="note" style="margin:10px 0 0">紺は手元に残るお金(給料の手取り+手当+養育費)。赤い斜線は、増やした年収のうち手当の減額と税・社会保険で消える分です。</p>`;
+ // 突破
+ const nowC=calc(cur,ages,st.age,0,KIND(st.emp));
+ let line=null;for(let g=1000000;g<=8000000;g+=50000){const c=calc(g,ages,st.age,0,'kyuyo');if(c.work+c.jidou*12+c.yoiku>=nowC.take){line=g;break}}
+ const youngest=Math.min(...ages),left=Math.max(0,18-youngest),yrs=Math.max(1,65-st.age);
+ const penUp=Math.round(1e6*Math.min(yrs,65-st.age)*.005481/12/100)*100;
+ const kfH=nowC.hikazei;
+ $('break').innerHTML=`<p class="big">手当がゼロになっても今より手元が多くなる年収は、<b class="c">${line?man(line)+'万円':'—'}</b>${line?`(月給にしておよそ${m1(line/14)}万円・賞与2か月)`:''}です。これを「突破ライン」と呼びます。パートの時間を少しずつ延ばすだけでは手当の減額に阻まれやすいため、時間ではなく<b>立場とスキル</b>で越えていくことをおすすめします。いきなり正社員を目指さなくても、段階を踏めば十分に届きます。末の子が18歳になるまで、あと<b>${left}年</b>あります。</p>
+<ol class="ladder"><li><b>いま</b>${{part:'パート・アルバイト',keiyaku:'契約社員',haken:'派遣社員',sei:'正社員',free:'フリーランス',student:'社会人学生',none:'働いていない',kaji:'家事手伝い'}[st.emp]}</li><li><b>次</b>契約社員・社会保険に入る</li><li><b>突破</b>正社員(短時間からでも)</li></ol>
+<div class="routes">
+<div><h3>① いまの職場でスキルを高めて正社員へ</h3><p>最も確かな道は、あなたの仕事ぶりをよく知る今の職場です。正社員登用や短時間正社員の制度があるかを確かめ、まずは契約社員として勤務時間と責任を少しずつ広げたうえで、登用を目指してください。非正規から正社員へ転換した企業には国のキャリアアップ助成金(正社員化コース)が支給されるため、会社にとっても前向きに検討しやすい選択です。派遣で働いている場合は、派遣先で直接雇用に切り替えられるかどうかが会社によって大きく異なりますので、早めにご確認ください。</p></div>
+<div><h3>② 働きながら学ぶ</h3><p>仕事を続けながら、無料のeラーニングと就職支援を受けられる公的な事業があります。たとえば東京都の「ひとり親向け就業支援コース」や「女性向けキャリアチェンジ支援」です。いずれも東京都の事業ですが、関東にお住まいの方は一度ご相談ください。人気が高く、定員に達し次第受付が終了し、次回の募集は秋となります。今年度の募集はすでに終了しており、来年度は4月から受け付けの予定です。お住まいの自治体にも同様の事業がないか、あわせてご確認ください。</p></div>
+<div><h3>③ 消える分の一部は戻ってくる</h3><p>赤い斜線のうち厚生年金の保険料は、将来あなたご自身の年金として積み上がります。年収を100万円増やして65歳まで働き続けると、65歳からの年金は月およそ<b>${penUp.toLocaleString()}円</b>増え、その額が生涯にわたって続きます。手当は子どもが18歳になると終わりますが、年金が途切れることはありません。</p></div>
+<div><h3>④ 給付金で収入を確保しながら学校で資格を取る</h3><p>看護師・介護福祉士・保育士などを養成校で学ぶ間は、高等職業訓練促進給付金が月${kfH?'10万円':'7万500円'}(最後の1年は+4万円、最長4年)支給されるため、収入を確保しながら学ぶことができます。この給付金によって児童扶養手当が減ることはありません。講座の受講料には、自立支援教育訓練給付金もご利用いただけます。雇用保険に加入していた方は、ハローワークの制度(教育訓練給付や職業訓練)を先にご利用いただけます。ひとり親向けの制度は、中小企業診断士や社会保険労務士といった国家資格の学校の学費にも充てられるため、お子さまが成人するまでの「とっておき」として残しておくこともできます。${left>=3?`学ぶ期間を2〜3年と見込む場合、${st.age+left-3}歳ごろまでに始めると、お子さまが18歳になる前に間に合います。`:''}</p></div>
+</div>
+<p class="note">参考: <a href="https://mtkr-career.com/parent/">ひとり親向け就業支援コース(東京しごと財団)</a> / <a href="https://woman-career-change.jp/">女性向けキャリアチェンジ・キャリアアップ支援事業(東京都)</a></p>
+<p class="note">ご相談先: お住まいの市区町村のひとり親窓口(母子・父子自立支援員)、ハローワークのマザーズコーナー。</p>
+<p class="caution">ご注意: 近年、SNSなどで高等職業訓練促進給付金の受給を目的とした民間のビジネススクールの勧誘が増えています。学校を選ぶ際は、給付金の対象になるかを事前にお住まいの自治体の窓口で確認し、資格を取ったあとの就職実績や学費の総額もよく比べたうえで、慎重にお決めください。</p>`;
+}
+function draw(){
+ const svg=$('ch'),W=svg.clientWidth||600,H=300,m={l:58,r:14,t:18,b:28};
+ const A=RA.filter(r=>r.age<=60),C=RC.filter(r=>r.age<=60),showC=st.emp!='sei';
+ const vals=[...A,...(showC?C:[])].map(r=>r.sav);
+ let lo=Math.min(0,...vals),hi=Math.max(1,...vals);
+ const raw=(hi-lo)/5,p=Math.pow(10,Math.floor(Math.log10(raw||1))),stp=[1,2,5,10].map(x=>x*p).find(x=>x>=raw);
+ lo=Math.floor(lo/stp)*stp;hi=Math.ceil(hi/stp)*stp;
+ const x0=st.age,x1=Math.max(60,st.age+1),X=a=>m.l+(a-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ let g='';
+ for(let v=lo;v<=hi+1;v+=stp)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1?'var(--sub)':'var(--line)'}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${man(v)}万</text>`;
+ for(let a=Math.ceil(x0/5)*5;a<=x1;a+=5)g+=`<text x="${X(a)}" y="${H-8}" text-anchor="middle">${a}歳</text>`;
+ const cl=st.age+18-Math.min(...st.kids.map(k=>k.age));
+ if(cl>x0&&cl<x1)g+=`<line x1="${X(cl)}" x2="${X(cl)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--sub)" stroke-dasharray="3 4"/><text x="${X(cl)+4}" y="${m.t+10}">末の子18歳</text>`;
+ const line=(R,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${R.map(r=>X(r.age)+','+Y(r.sav)).join(' ')}"/>`;
+ const lab=(R,c)=>{const r=R[R.length-1];return `<text x="${X(60)-4}" y="${Y(r.sav)+(r.sav<0?18:-8)}" text-anchor="end" style="fill:${c};font-weight:700">${yen(r.sav)}</text>`};
+ if(showC)g+=line(C,'var(--slate)')+lab(C,'var(--slate)');
+ g+=line(A,'var(--red)')+lab(A,'var(--red)');
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+
+$('f').addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.k)st.kids[+el.dataset.i][el.dataset.k]=el.dataset.k=='age'?+el.value:el.value;
+ else if(el.id=='kyufu')st.kyufu=el.checked;
+ else if(F.includes(el.id))st[el.id]=el.id=='emp'?el.value:+el.value;
+ ui();render()});
+$('add').onclick=()=>{if(st.kids.length<5){st.kids.push({age:0,path:'koku'});kidsUI();render()}};
+$('del').onclick=()=>{if(st.kids.length>1){st.kids.pop();kidsUI();render()}};
+$('reset').onclick=()=>{st=structuredClone(DEF);fill();ui();render()};
+fill();ui();render();
+const ro=new ResizeObserver(draw);ro.observe($('ch'));
+}
+</script>
+</body>
+</html>
