@@ -107,15 +107,14 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <div id="kids"></div>
 <div class="btns"><button type="button" id="add">子どもを追加</button><button type="button" id="del">減らす</button></div>
 
-<div class="row">
-<div><label for="sav">いまの貯金</label><div class="unit"><input id="sav" type="number" min="0" step="10"><span>万円</span></div></div>
-<div><label for="mon">毎月の貯金額</label><div class="unit"><input id="mon" type="number" step="0.5"><span>万円</span></div></div>
-</div>
+<label for="sav">いまの貯金</label><div class="unit"><input id="sav" type="number" min="0" step="10"><span>万円</span></div>
 <label for="sei" id="seiL">正社員(フルタイム)になったときの年収</label><div class="unit"><input id="sei" type="number" min="0" step="10"><span>万円</span></div>
 
 <details><summary>くわしい条件(なくても計算できます)</summary>
 <label for="gp">同居している祖父母の年収(多い方・年金含む)</label><div class="unit"><input id="gp" type="number" min="0" step="10"><span>万円</span></div>
 <p class="note">同居していなければ0のまま。所得が一定以上だと児童扶養手当は出ません。</p>
+<label for="live">生活費(家賃込み・教育費を除く・月)</label><div class="unit"><input id="live" type="number" min="0" step="0.5" placeholder="空欄なら標準額"><span>万円</span></div>
+<p class="note" id="liveNote"></p>
 <label for="ded">そのほかの控除(医療費控除など・年)</label><div class="unit"><input id="ded" type="number" min="0" step="1"><span>万円</span></div>
 </details>
 <div class="btns"><button type="button" id="reset">見本に戻す</button></div>
@@ -152,7 +151,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <li>児童手当は0〜2歳月1.5万円、3歳〜高校生年代月1万円、第3子以降月3万円。18歳の年度末で手当と養育費が終わると仮定。</li>
 <li>手取りは、年収106万円以上で社会保険料 約15%(40〜64歳は約15.6%)、所得税・住民税はひとり親控除と扶養控除で概算。ひとり親は所得135万円以下で住民税非課税。</li>
 <li>教育費は小中高を公立とし、文部科学省「子供の学習費調査」(令和5年度)の平均。専門学校・短大は初年度130万・2年目100万円、国公立大は初年度82万・以降54万円、私立大は初年度136万・以降112万円に教材・通学費 年25万円(自宅通学)。大学・専門学校は住民税の額に応じて修学支援新制度(授業料減免・給付型奨学金)を見込む。</li>
-<li>貯金は「毎月の貯金額」をもとに、将来の手取り・手当・教育費が今と比べて増減した分を足し引きしています。子が独立すると生活費が月3万円減ると仮定。</li>
+<li>貯金は、毎年の手取り(給料+手当+養育費+年金)から生活費と教育費を引いた額で増減します。生活費(家賃込み・教育費を除く)の標準額は、本人のみ月13万円、子1人の世帯で月17万円、子が1人増えるごとに月3万円を足した額と仮定しています。この額は、家計調査などで見られる母子世帯の消費支出の水準を参考にした筆者の仮定です。子が独立するごとに月3万円減ります。実際の生活費がわかる場合は「くわしい条件」に入力してください。</li>
 <li>年金は老齢基礎年金を満額 月70,608円(令和8年度)、厚生年金は 加入した年の年収の合計×5.481/1000。これまでは22歳から今までの半分の期間、月給20万円で加入していたと仮定。65歳まで働き、手取りは約9割で表示。</li>
 <li>フリーランス・自営は所得をそのまま使い、国民健康保険(軽減つき概算)と国民年金(住民税非課税なら免除と仮定)。働いていない場合も同様。社会人学生の高等職業訓練促進給付金は非課税世帯 月10万円・課税世帯 月7万500円、最後の1年は月4万円加算で、収入には数えません。</li>
 <li>目安の試算です。実際の手当や税は自治体や家族の状況で変わります。</li>
@@ -171,8 +170,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={age:35,emp:'part',yakin:false,dbl:false,fam:false,stuY:2,kyufu:true,inc:160,yoiku:2,yoikuEnd:20,kids:[{age:5,path:'koku'}],sav:100,mon:1,sei:400,gp:0,ded:0};
-const F=['age','emp','stuY','inc','yoiku','yoikuEnd','sav','mon','sei','gp','ded'];
+const DEF={age:35,emp:'part',yakin:false,dbl:false,fam:false,stuY:2,kyufu:true,inc:160,yoiku:2,yoikuEnd:20,kids:[{age:5,path:'koku'}],sav:100,live:0,sei:400,gp:0,ded:0};
+const F=['age','emp','stuY','inc','yoiku','yoikuEnd','sav','live','sei','gp','ded'];
 const PATHS={hs:'高校まで',sen:'専門学校・短大',koku:'国公立大',shi:'私立大'};
 const YEARS={hs:0,sen:2,koku:4,shi:4};
 const KEY='lifeplan-simple-v2';
@@ -227,11 +226,13 @@ function edu(k,a,c){
  const T={sen:[1300000,1000000,590000,160000,38300],koku:[818000,536000,536000,282000,29200],shi:[1364000,1124000,700000,260000,38300]}[k.path];
  let v=(y?T[1]:T[0])+250000;v-=c.ratio*(Math.min(y?T[1]:T[0],T[2]+(y?0:T[3]))+T[4]*12);return Math.max(0,v);
 }
+const stdLive=n=>130000+(n>0?40000:0)+30000*Math.max(0,n-1);
+function living(nHome,base){const n0=st.kids.length-base.ind;const cur=st.live>0?st.live*1e4:stdLive(n0);return Math.max(80000,cur-(n0-nHome)*30000)*12}
 const indep=(k,a)=>a>=18+YEARS[k.path];
 function sim(mode){
  const rows=[];let sav=st.sav*1e4,acc=Math.max(0,st.age-22)/2*2400000,pen=0;
  const c0=calc(KIND(st.emp)=='none'?0:st.inc*1e4,st.kids.map(k=>k.age),st.age,0,KIND(st.emp));if(st.emp=='student'&&st.kyufu)c0.take+=(c0.hikazei?100000:70500)*12+(st.stuY==1?480000:0);
- const base={take:c0.take,edu:st.kids.reduce((s,k)=>s+edu(k,k.age,c0),0),ind:st.kids.filter(k=>indep(k,k.age)).length};
+ const base={ind:st.kids.filter(k=>indep(k,k.age)).length};
  for(let age=st.age;age<=90;age++){
   const t=age-st.age,ages=st.kids.map(k=>k.age+t),young=Math.min(...ages);
   let g=0,kind=KIND(st.emp),kf=0;
@@ -246,9 +247,9 @@ function sim(mode){
   if(c.enrolled&&age<65)acc+=Math.min(g,9000000);
   const e=st.kids.reduce((s,k,i)=>s+edu(k,ages[i],c),0);
   const ind=st.kids.filter((k,i)=>indep(k,ages[i])).length;
-  const net=st.mon*12e4+(c.take-base.take)-(e-base.edu)+(ind-base.ind)*360000;
+  const net=c.take-e-living(st.kids.length-ind,base);
   if(age>st.age)sav+=net;
-  rows.push({age,sav,pen,dEdu:e-base.edu,dTake:c.take-base.take});
+  rows.push({age,sav,pen,e,take:c.take,net});
  }
  return rows;
 }
@@ -269,15 +270,17 @@ function render(){
  let h=`ひとりで子育てを終えた60歳のとき、このままだと貯金は<em>${yen(a60)}</em>、65歳からの年金は<em>月${m1(pA)}万円</em>。`;
  h+=dry(RA)?`<em>${dry(RA)}歳で貯金が底をつきます</em>。`:`90歳まで貯金はもちます。`;
  if(showC)h+=`${st.emp=='student'?'学び終えて正社員になれば':st.emp=='tanji'?'フルタイムに戻れば':'正社員になれば'}、60歳の貯金は<strong>${yen(c60)}</strong>、年金は<strong>月${m1(pC)}万円</strong>になります。`;
- if(dry(RA)&&dry(RA)<=60){const top=RA.reduce((m,r)=>r.dEdu>m.dEdu?r:m,RA[0]);const cl=RA.find(r=>r.age>st.age&&r.dTake<(RA.find(x=>x.age==r.age-1)||r).dTake-300000);
-  h+=`<br><span class="why">貯金が減る主な理由: いまの貯金ペースは年${man(st.mon*12e4)}万円ですが、${top.dEdu>0?`教育費が今より最大で年${man(top.dEdu)}万円増え(${top.age}歳ごろ)`:''}${cl?`、${cl.age}歳ごろに手当と養育費が年${man((RA.find(x=>x.age==cl.age-1).dTake)-cl.dTake)}万円減る`:''}ためです。毎月の貯金額を増やすか、進路を変えると結果が変わります。</span>`}
+ if(dry(RA)&&dry(RA)<=60){const r0=RA[0],top=RA.reduce((m,r)=>r.e>m.e?r:m,RA[0]);
+  h+=`<br><span class="why">貯金が減る主な理由: いまの手取り(手当・養育費を含む)は年${man(r0.take)}万円で、生活費と教育費を引いた余裕は年${man(r0.net)}万円です。教育費は${top.age}歳ごろに年${man(top.e)}万円まで増え、子が18歳を過ぎると手当と養育費もなくなります。</span>`}
  $('finding').innerHTML=h;
+ {const n0=st.kids.filter(k=>!indep(k,k.age)).length;$('liveNote').textContent=`空欄のときは、お子さま${n0}人の世帯の目安として月${(130000+(n0>0?40000:0)+30000*Math.max(0,n0-1))/1e4}万円で計算します(子が独立するごとに月3万円減)。`}
  const n18=st.kids.filter(k=>k.age<=17).length;
  const lost=now.jifu+now.jidou+(n18?st.yoiku*1e4:0);
  const kind=now.jifu?(now.jifu>=48050+11350*(n18-1)?'全部支給':'一部支給'):'支給なし';
  $('kpis').innerHTML=[
   ['児童扶養手当(いま・月)',`${now.jifu.toLocaleString()}<small>円</small>`,kind,''],
   ['児童手当(いま・月)',`${now.jidou.toLocaleString()}<small>円</small>`,'',''],
+  ['いまの家計で貯金できる額(月)',`${RA[0].net<0?'−':''}${m1(Math.abs(RA[0].net)/12)}<small>万円</small>`,'手取り−生活費−教育費',RA[0].net<0?'a':'c'],
   [`末の子が18歳の年度末(あなたが${st.age+18-youngest}歳)で`,`−${m1(lost)}<small>万円/月</small>`,'手当と養育費がなくなる','a'],
   ['65歳からの年金(月)',`${m1(pA)}<small>万円</small>`,showC?`正社員なら ${m1(pC)}万円`:'','a'],
  ].map(([k,v,d,cl])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${cl}">${v}</div><div class="d c">${d}</div></div>`).join('');
