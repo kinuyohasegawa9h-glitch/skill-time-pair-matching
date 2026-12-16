@@ -61,6 +61,8 @@ section{margin-top:30px}
 .ladder li{flex:1 1 150px;background:var(--card);border-left:4px solid var(--slate);padding:8px 10px;font-size:15px}
 .ladder li:first-child{border-color:var(--red)}
 .ladder b{display:block;font-size:13px;color:var(--sub)}
+.tp{border:2px solid var(--red);padding:14px 16px;margin:0 0 20px;background:var(--card)}
+.tp h3{margin:0 0 6px;color:var(--red);font-size:18px}.tp p{margin:0 0 8px}.tp ul{margin:0 0 8px;padding-left:1.3em}
 .caution{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--red);background:var(--card);font-size:14px}
 .check a,.note a{color:var(--slate)}
 .routes>div{border-top:4px solid var(--slate);padding-top:8px}
@@ -93,6 +95,9 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <div id="incBox"><label for="inc" id="incL">年収(額面・税込み)</label><div class="unit"><input id="inc" type="number" min="0" step="1"><span>万円</span></div></div>
 <div id="stuBox"><label for="stuY">学び終わるまで、あと</label><div class="unit"><input id="stuY" type="number" min="1" max="4" step="1"><span>年</span></div>
 <label class="ck"><input type="checkbox" id="kyufu">高等職業訓練促進給付金を受けている</label></div>
+<label class="ck"><input type="checkbox" id="yakin">夜勤がある</label>
+<label class="ck"><input type="checkbox" id="dbl">ダブルワークをしている</label>
+<label class="ck"><input type="checkbox" id="fam">頼れる祖父母・家族が近くにいる</label>
 <p class="note" id="kajiNote">実家で暮らしているなら、「くわしい条件」に祖父母の年収を入れてください。手当の判定に使います。</p>
 <label for="yoiku">養育費(月・子ども全員分)</label><div class="unit"><input id="yoiku" type="number" min="0" step="0.5"><span>万円</span></div>
 
@@ -118,6 +123,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 
 <div>
 <p class="finding" id="finding"></p>
+<div id="tp"></div>
 <div class="kpis" id="kpis"></div>
 
 <section style="margin-top:0">
@@ -163,7 +169,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={age:35,emp:'part',stuY:2,kyufu:true,inc:160,yoiku:2,kids:[{age:5,path:'koku'}],sav:100,mon:1,sei:400,gp:0,ded:0};
+const DEF={age:35,emp:'part',yakin:false,dbl:false,fam:false,stuY:2,kyufu:true,inc:160,yoiku:2,kids:[{age:5,path:'koku'}],sav:100,mon:1,sei:400,gp:0,ded:0};
 const F=['age','emp','stuY','inc','yoiku','sav','mon','sei','gp','ded'];
 const PATHS={hs:'高校まで',sen:'専門学校・短大',koku:'国公立大',shi:'私立大'};
 const YEARS={hs:0,sen:2,koku:4,shi:4};
@@ -174,7 +180,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 function kidsUI(){$('kids').innerHTML=st.kids.map((k,i)=>`<div class="kid"><div class="unit"><input aria-label="${i+1}人目の年齢" data-i="${i}" data-k="age" type="number" min="0" max="22" value="${k.age}"><span>歳</span></div>
 <select aria-label="${i+1}人目の進路" data-i="${i}" data-k="path">${Object.entries(PATHS).map(([v,t])=>`<option value="${v}"${k.path==v?' selected':''}>${t}</option>`).join('')}</select></div>`).join('')}
-function fill(){F.forEach(f=>$(f).value=st[f]??DEF[f]);$('kyufu').checked=st.kyufu??true;kidsUI()}
+function fill(){F.forEach(f=>$(f).value=st[f]??DEF[f]);$('kyufu').checked=st.kyufu??true;['yakin','dbl','fam'].forEach(k=>$(k).checked=!!st[k]);kidsUI()}
 const KIND=e=>e=='free'?'jiei':e=='none'||e=='kaji'?'none':'kyuyo';
 function ui(){const e=st.emp;$('incBox').hidden=KIND(e)=='none';$('stuBox').hidden=e!='student';$('kajiNote').hidden=e!='kaji';
  $('incL').textContent=e=='free'?'年間の所得(売上−経費)':e=='student'?'アルバイトなどの年収':'年収(額面・税込み)';
@@ -273,6 +279,10 @@ function render(){
  ].map(([k,v,d,cl])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${cl}">${v}</div><div class="d c">${d}</div></div>`).join('');
  $('lgC').hidden=!showC;
  check(curInc);draw();save();
+ const yg=Math.min(...st.kids.map(k=>k.age));
+ const heavy=st.emp=='sei'||st.yakin||st.dbl;
+ const why=[st.emp=='sei'?'フルタイムの正社員':'',st.yakin?'夜勤':'',st.dbl?'ダブルワーク':''].filter(Boolean).join('・');
+ $('tp').innerHTML=heavy&&yg<=11&&!st.fam?`<div class="tp"><h3>「時間の貧困」に陥っているおそれがあります</h3><p>お子さまがまだ${yg<=5?'未就学児':'小学生'}なのに${why}で働いていて、頼れる祖父母やご家族も近くにいない状態です。収入は確保できていても、睡眠や食事、通院など、ご自身のケアに充てる時間がほとんど残っていないのではないでしょうか。このままでは過労で体を壊し、仕事を辞めざるを得なくなったり、契約社員やパートに戻ったりするおそれがあります。</p><p>せっかく手にした働き方を守るために、次のことを職場にご相談ください。</p><ul><li>お子さまが小さいあいだは<b>短時間正社員</b>に切り替えてもらう</li><li>週に何日かの<b>リモートワーク</b>を認めてもらう</li><li>自宅に近い店舗・事業所への<b>異動(職住近接)</b>を検討してもらう</li></ul><p class="note">いずれも、体を壊して仕事を辞めたり、契約社員に戻ったりしないための安全策です。ファミリー・サポート・センターや病児保育など、自治体の子育て支援もあわせてご確認ください。</p></div>`:'';
 }
 function check(cur){
  const ages=st.kids.map(k=>k.age),kind=KIND(st.emp)=='none'?'kyuyo':KIND(st.emp);
@@ -325,7 +335,7 @@ function draw(){
 
 $('f').addEventListener('input',e=>{const el=e.target;
  if(el.dataset.k)st.kids[+el.dataset.i][el.dataset.k]=el.dataset.k=='age'?+el.value:el.value;
- else if(el.id=='kyufu')st.kyufu=el.checked;
+ else if(['kyufu','yakin','dbl','fam'].includes(el.id))st[el.id]=el.checked;
  else if(F.includes(el.id))st[el.id]=el.id=='emp'?el.value:+el.value;
  ui();render()});
 $('add').onclick=()=>{if(st.kids.length<5){st.kids.push({age:0,path:'koku'});kidsUI();render()}};
