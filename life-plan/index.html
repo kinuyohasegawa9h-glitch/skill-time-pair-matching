@@ -63,6 +63,7 @@ section{margin-top:30px}
 .ladder b{display:block;font-size:13px;color:var(--sub)}
 .tp{border:2px solid var(--red);padding:14px 16px;margin:0 0 20px;background:var(--card)}
 .tp h3{margin:0 0 6px;color:var(--red);font-size:18px}.tp p{margin:0 0 8px}.tp ul{margin:0 0 8px;padding-left:1.3em}
+.why{display:block;font-family:"Noto Sans JP",sans-serif;font-size:15px;color:var(--sub);margin-top:8px}
 .caution{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--red);background:var(--card);font-size:14px}
 .check a,.note a{color:var(--slate)}
 .routes>div{border-top:4px solid var(--slate);padding-top:8px}
@@ -90,7 +91,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <form id="f" onsubmit="return false">
 <div class="row">
 <div><label for="age">あなたの年齢</label><div class="unit"><input id="age" type="number" min="18" max="59"><span>歳</span></div></div>
-<div><label for="emp">いまの働き方</label><select id="emp"><option value="part">パート・アルバイト</option><option value="keiyaku">契約社員</option><option value="haken">派遣社員</option><option value="sei">正社員</option><option value="free">フリーランス・自営</option><option value="student">社会人学生(学びながら)</option><option value="none">働いていない</option><option value="kaji">家事手伝い</option></select></div>
+<div><label for="emp">いまの働き方</label><select id="emp"><option value="part">パート・アルバイト</option><option value="keiyaku">契約社員</option><option value="haken">派遣社員</option><option value="sei">正社員</option><option value="tanji">短時間正社員</option><option value="free">フリーランス・自営</option><option value="student">社会人学生(学びながら)</option><option value="none">働いていない</option><option value="kaji">家事手伝い</option></select></div>
 </div>
 <div id="incBox"><label for="inc" id="incL">年収(額面・税込み)</label><div class="unit"><input id="inc" type="number" min="0" step="1"><span>万円</span></div></div>
 <div id="stuBox"><label for="stuY">学び終わるまで、あと</label><div class="unit"><input id="stuY" type="number" min="1" max="4" step="1"><span>年</span></div>
@@ -99,7 +100,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <label class="ck"><input type="checkbox" id="dbl">ダブルワークをしている</label>
 <label class="ck"><input type="checkbox" id="fam">頼れる祖父母・家族が近くにいる</label>
 <p class="note" id="kajiNote">実家で暮らしているなら、「くわしい条件」に祖父母の年収を入れてください。手当の判定に使います。</p>
-<label for="yoiku">養育費(月・子ども全員分)</label><div class="unit"><input id="yoiku" type="number" min="0" step="0.5"><span>万円</span></div>
+<div class="row"><div><label for="yoiku">養育費(月・全員分)</label><div class="unit"><input id="yoiku" type="number" min="0" step="0.5"><span>万円</span></div></div>
+<div><label for="yoikuEnd">養育費は</label><select id="yoikuEnd"><option value="18">18歳まで</option><option value="20">20歳まで</option><option value="22">22歳(大学卒業)まで</option></select></div></div>
 
 <label>子どもの年齢と、希望する進路</label>
 <div id="kids"></div>
@@ -169,8 +171,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={age:35,emp:'part',yakin:false,dbl:false,fam:false,stuY:2,kyufu:true,inc:160,yoiku:2,kids:[{age:5,path:'koku'}],sav:100,mon:1,sei:400,gp:0,ded:0};
-const F=['age','emp','stuY','inc','yoiku','sav','mon','sei','gp','ded'];
+const DEF={age:35,emp:'part',yakin:false,dbl:false,fam:false,stuY:2,kyufu:true,inc:160,yoiku:2,yoikuEnd:20,kids:[{age:5,path:'koku'}],sav:100,mon:1,sei:400,gp:0,ded:0};
+const F=['age','emp','stuY','inc','yoiku','yoikuEnd','sav','mon','sei','gp','ded'];
 const PATHS={hs:'高校まで',sen:'専門学校・短大',koku:'国公立大',shi:'私立大'};
 const YEARS={hs:0,sen:2,koku:4,shi:4};
 const KEY='lifeplan-simple-v2';
@@ -184,7 +186,7 @@ function fill(){F.forEach(f=>$(f).value=st[f]??DEF[f]);$('kyufu').checked=st.kyu
 const KIND=e=>e=='free'?'jiei':e=='none'||e=='kaji'?'none':'kyuyo';
 function ui(){const e=st.emp;$('incBox').hidden=KIND(e)=='none';$('stuBox').hidden=e!='student';$('kajiNote').hidden=e!='kaji';
  $('incL').textContent=e=='free'?'年間の所得(売上−経費)':e=='student'?'アルバイトなどの年収':'年収(額面・税込み)';
- $('seiL').textContent=e=='student'?'学び終えて正社員になったときの年収':'正社員(フルタイム)になったときの年収'}
+ $('seiL').textContent=e=='student'?'学び終えて正社員になったときの年収':e=='tanji'?'フルタイムに戻ったときの年収':'正社員(フルタイム)になったときの年収'}
 
 const kk=g=>g<=1900000?Math.min(g,650000):g<=3600000?g*.3+80000:g<=6600000?g*.2+440000:g<=8500000?g*.1+1100000:1950000;
 const kiso=s=>s<=1320000?950000:s<=3360000?880000:s<=4890000?680000:s<=6550000?630000:580000;
@@ -203,7 +205,7 @@ function calc(gross,ages,age,pension,kind='kyuyo'){
  const tax=ky?itax(ky-kiso(ky)-350000-dI-si-st.ded*1e4):0;
  const kz=Math.max(0,ky-730000-dR-si-st.ded*1e4);
  const jumin=hikazei?0:Math.max(0,Math.floor(kz*.1-2500))+5000;
- const yoiku=u18.length?st.yoiku*1e4*12:0;
+ const yoiku=ages.some(a=>a>=0&&a<(st.yoikuEnd||20))?st.yoiku*1e4*12:0;
  let jidou=0;[...home].sort((x,y)=>y-x).forEach((a,i)=>{if(a<=17)jidou+=i>=2?30000:a<3?15000:10000});
  let jifu=0;const n=u18.length;
  const gpS=st.gp>0?Math.max(0,st.gp*1e4-kk(st.gp*1e4)-100000-80000):0;
@@ -236,7 +238,7 @@ function sim(mode){
   const studying=st.emp=='student'&&t<st.stuY;
   if(age<65){
    if(mode=='A'||studying)g=kind=='none'?0:st.inc*1e4;
-   else{kind='kyuyo';g=st.sei*1e4*(young<12&&st.emp!='student'?.75:1)*(age>=60?.7:1)}
+   else{kind='kyuyo';const full=(st.sei>0?st.sei:Math.max(400,st.inc))*1e4;g=(st.emp=='tanji'&&young<12?st.inc*1e4:full*(young<12&&st.emp!='student'?.75:1))*(age>=60?.7:1)}
   }
   if(age==65)pen=(70608*12+acc*.005481)*.9;
   const c=calc(g,ages,age,age>=65?pen:0,kind);
@@ -246,7 +248,7 @@ function sim(mode){
   const ind=st.kids.filter((k,i)=>indep(k,ages[i])).length;
   const net=st.mon*12e4+(c.take-base.take)-(e-base.edu)+(ind-base.ind)*360000;
   if(age>st.age)sav+=net;
-  rows.push({age,sav,pen});
+  rows.push({age,sav,pen,dEdu:e-base.edu,dTake:c.take-base.take});
  }
  return rows;
 }
@@ -266,7 +268,9 @@ function render(){
  const showC=st.emp!='sei';
  let h=`ひとりで子育てを終えた60歳のとき、このままだと貯金は<em>${yen(a60)}</em>、65歳からの年金は<em>月${m1(pA)}万円</em>。`;
  h+=dry(RA)?`<em>${dry(RA)}歳で貯金が底をつきます</em>。`:`90歳まで貯金はもちます。`;
- if(showC)h+=`${st.emp=='student'?'学び終えて正社員になれば':'正社員になれば'}、60歳の貯金は<strong>${yen(c60)}</strong>、年金は<strong>月${m1(pC)}万円</strong>になります。`;
+ if(showC)h+=`${st.emp=='student'?'学び終えて正社員になれば':st.emp=='tanji'?'フルタイムに戻れば':'正社員になれば'}、60歳の貯金は<strong>${yen(c60)}</strong>、年金は<strong>月${m1(pC)}万円</strong>になります。`;
+ if(dry(RA)&&dry(RA)<=60){const top=RA.reduce((m,r)=>r.dEdu>m.dEdu?r:m,RA[0]);const cl=RA.find(r=>r.age>st.age&&r.dTake<(RA.find(x=>x.age==r.age-1)||r).dTake-300000);
+  h+=`<br><span class="why">貯金が減る主な理由: いまの貯金ペースは年${man(st.mon*12e4)}万円ですが、${top.dEdu>0?`教育費が今より最大で年${man(top.dEdu)}万円増え(${top.age}歳ごろ)`:''}${cl?`、${cl.age}歳ごろに手当と養育費が年${man((RA.find(x=>x.age==cl.age-1).dTake)-cl.dTake)}万円減る`:''}ためです。毎月の貯金額を増やすか、進路を変えると結果が変わります。</span>`}
  $('finding').innerHTML=h;
  const n18=st.kids.filter(k=>k.age<=17).length;
  const lost=now.jifu+now.jidou+(n18?st.yoiku*1e4:0);
@@ -291,7 +295,7 @@ function check(cur){
  let msg;
  if(b.jifu>0&&kept<.75)msg=`<p><b class="a">いまは「働き控え」になりやすい位置です。</b>年収を30万円増やしても、児童扶養手当が月${(b.jifu-s30.jifu).toLocaleString()}円減り、税と社会保険も増えるため、手元に増えるのは<b>${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)</b>だけです。働く時間を増やすほど損に見えるのは、あなたのせいではなく制度のしくみです。ただし、この手当は末の子が18歳になると終わります。</p>`;
  else if(b.jifu>0)msg=`<p>年収を30万円増やすと、手元に増えるのは${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)です。手当は減りますが、働いた分の多くは手元に残ります。</p>`;
- else msg=`<p>いまの年収では児童扶養手当が出ていないので、働き控えの影響は受けていません。年収を30万円増やすと、手元に${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)増えます。</p>`;
+ else msg=`<p>いまの${KIND(st.emp)=='none'?'状況':'年収'}では児童扶養手当が出ていないので、働き控えの影響は受けていません。年収を30万円増やすと、手元に${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)増えます。</p>`;
  const bars=steps.map(s=>{const w=s.take/mx*100,l=s.d?Math.max(0,s.d*1e4-(s.take-b.take))/mx*100:0;
   return `<div class="bar"><span>${s.d?'年収 +'+s.d+'万円':'いまの年収'}</span><div class="track"><div class="fill" style="width:${w}%"></div>${l?`<div class="lost" style="left:${w}%;width:${Math.min(l,100-w)}%"></div>`:''}</div><span>手元 ${man(s.take)}万円/年</span></div>`}).join('');
  $('check').innerHTML=msg+`<div class="bars">${bars}</div><p class="note" style="margin:10px 0 0">紺は手元に残るお金(給料の手取り+手当+養育費)。赤い斜線は、増やした年収のうち手当の減額と税・社会保険で消える分です。</p>`;
@@ -302,7 +306,7 @@ function check(cur){
  const penUp=Math.round(1e6*Math.min(yrs,65-st.age)*.005481/12/100)*100;
  const kfH=nowC.hikazei;
  $('break').innerHTML=`<p class="big">手当がゼロになっても今より手元が多くなる年収は、<b class="c">${line?man(line)+'万円':'—'}</b>${line?`(月給にしておよそ${m1(line/14)}万円・賞与2か月)`:''}です。これを「突破ライン」と呼びます。パートの時間を少しずつ延ばすだけでは手当の減額に阻まれやすいため、時間ではなく<b>立場とスキル</b>で越えていくことをおすすめします。いきなり正社員を目指さなくても、段階を踏めば十分に届きます。末の子が18歳になるまで、あと<b>${left}年</b>あります。</p>
-<ol class="ladder"><li><b>いま</b>${{part:'パート・アルバイト',keiyaku:'契約社員',haken:'派遣社員',sei:'正社員',free:'フリーランス',student:'社会人学生',none:'働いていない',kaji:'家事手伝い'}[st.emp]}</li><li><b>次</b>契約社員・社会保険に入る</li><li><b>突破</b>正社員(短時間からでも)</li></ol>
+<ol class="ladder"><li><b>いま</b>${{tanji:'短時間正社員',part:'パート・アルバイト',keiyaku:'契約社員',haken:'派遣社員',sei:'正社員',free:'フリーランス',student:'社会人学生',none:'働いていない',kaji:'家事手伝い'}[st.emp]}</li><li><b>次</b>契約社員・社会保険に入る</li><li><b>突破</b>正社員(短時間からでも)</li></ol>
 <div class="routes">
 <div><h3>① いまの職場でスキルを高めて正社員へ</h3><p>最も確かな道は、あなたの仕事ぶりをよく知る今の職場です。正社員登用や短時間正社員の制度があるかを確かめ、まずは契約社員として勤務時間と責任を少しずつ広げたうえで、登用を目指してください。非正規から正社員へ転換した企業には国のキャリアアップ助成金(正社員化コース)が支給されるため、会社にとっても前向きに検討しやすい選択です。派遣で働いている場合は、派遣先で直接雇用に切り替えられるかどうかが会社によって大きく異なりますので、早めにご確認ください。</p></div>
 <div><h3>② 働きながら学ぶ</h3><p>仕事を続けながら、無料のeラーニングと就職支援を受けられる公的な事業があります。たとえば東京都の「ひとり親向け就業支援コース」や「女性向けキャリアチェンジ支援」です。いずれも東京都の事業ですが、関東にお住まいの方は一度ご相談ください。人気が高く、定員に達し次第受付が終了し、次回の募集は秋となります。今年度の募集はすでに終了しており、来年度は4月から受け付けの予定です。お住まいの自治体にも同様の事業がないか、あわせてご確認ください。</p></div>
