@@ -55,6 +55,9 @@ section{margin-top:30px}
 .check{background:var(--panel);padding:16px 18px}
 .check p{margin:0 0 12px}
 .bars{display:grid;gap:8px}
+.fill{transition:width .9s cubic-bezier(.2,.8,.2,1)}.lost{transition:opacity .4s .8s}
+.bars:not(.show) .fill{width:0!important}.bars:not(.show) .lost{opacity:0}
+@media(prefers-reduced-motion:reduce){.fill,.lost{transition:none}}
 .big{font-size:17px;margin:0 0 14px}
 .routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .ladder{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 16px}
@@ -83,7 +86,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <header><div class="wrap top">
 <span class="tab">ライフプラン試算</span>
 <h1>ひとりで子育てを終えたとき、<br>60歳のわたしはどうなっているか</h1>
-<p class="lead">年収と子どもの年齢を入れるだけで、児童扶養手当、働き控えになっていないか、そこから抜け出す道、60歳の貯金と年金がわかります。「このまま」と「正社員になった場合」を比べます。</p>
+<p class="lead">年収と子どもの年齢を入れると、手当・働き控え・60歳の貯金と年金がわかります。</p>
 </div></header>
 
 <div class="wrap"><main>
@@ -141,7 +144,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 <h2>60歳までの貯金</h2>
 <div class="legend"><span><i style="background:var(--red)"></i>このまま(いまの年収のまま)</span><span id="lgC"><i style="background:var(--slate)"></i>正社員になった場合</span></div>
 <svg id="ch" role="img" aria-label="60歳までの貯金の推移"></svg>
-<p class="note">正社員の場合は、末の子が小学生のうちは短時間(年収の4分の3)、中学生からフルタイム、60歳からは7割の給与と仮定。増えた手取りはそのまま貯金に回すとしています。</p>
+<p class="note">正社員の場合: 末の子が小学生のうちは短時間(年収の4分の3)、60歳からは給与7割と仮定。</p>
 </section>
 
 <section>
@@ -264,6 +267,21 @@ const man=v=>Math.round(v/1e4).toLocaleString();
 const yen=v=>v<0?'マイナス'+man(-v)+'万円':man(v)+'万円';
 const m1=v=>(Math.round(v/1e3)/10).toLocaleString();
 let RA,RC;
+const seen={ch:false,check:false};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prev={};
+function countUp(root){
+ root.querySelectorAll('.v,em,strong,.big b').forEach((el,i)=>{
+  const tn=[...el.childNodes].find(n=>n.nodeType==3&&/\d/.test(n.nodeValue));if(!tn)return;
+  const txt=tn.nodeValue,m=txt.match(/[\d,]+(\.\d+)?/);if(!m)return;
+  const to=parseFloat(m[0].replace(/,/g,'')),dec=m[1]?m[1].length-1:0,key=root.id+i;
+  const from=prev[key]??0;prev[key]=to;if(RM||from===to)return;
+  const t0=performance.now(),D=700,fmt=v=>v.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);tn.nodeValue=txt.replace(m[0],fmt(from+(to-from)*e));if(k<1)requestAnimationFrame(step)};
+  tn.nodeValue=txt.replace(m[0],fmt(from));requestAnimationFrame(step);
+ });
+}
+function growLines(){if(RM)return;$('ch').querySelectorAll('polyline').forEach(pl=>{const L=pl.getTotalLength();pl.style.transition='none';pl.style.strokeDasharray=L;pl.style.strokeDashoffset=L;pl.getBoundingClientRect();pl.style.transition='stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)';pl.style.strokeDashoffset=0})}
 function render(){
  RA=sim('A');RC=sim('C');
  const at=(R,a)=>R.find(r=>r.age==a)||R[0];
@@ -273,11 +291,11 @@ function render(){
  const youngest=Math.min(...st.kids.map(k=>k.age));
  const a60=at(RA,60).sav,c60=at(RC,60).sav,pA=at(RA,65).pen/12,pC=at(RC,65).pen/12;
  const showC=st.emp!='sei';
- let h=`ひとりで子育てを終えた60歳のとき、このままだと貯金は<em>${yen(a60)}</em>、65歳からの年金は<em>月${m1(pA)}万円</em>。`;
- h+=dry(RA)?`<em>${dry(RA)}歳で貯金が底をつきます</em>。`:`90歳まで貯金はもちます。`;
- if(showC)h+=`${st.emp=='student'?'学び終えて正社員になれば':st.emp=='tanji'?'フルタイムに戻れば':'正社員になれば'}、60歳の貯金は<strong>${yen(c60)}</strong>、年金は<strong>月${m1(pC)}万円</strong>になります。`;
+ let h=`このままだと、60歳の貯金は<em>${yen(a60)}</em>、年金は<em>月${m1(pA)}万円</em>。`;
+ h+=dry(RA)?`<em>${dry(RA)}歳で貯金が底をつきます。</em>`:`90歳まで貯金はもちます。`;
+ if(showC)h+=`<br>${st.emp=='student'?'学び終えて正社員になれば':st.emp=='tanji'?'フルタイムに戻れば':'正社員になれば'}、60歳の貯金は<strong>${yen(c60)}</strong>、年金は<strong>月${m1(pC)}万円</strong>。`;
  if(dry(RA)&&dry(RA)<=60){const r0=RA[0],top=RA.reduce((m,r)=>r.e>m.e?r:m,RA[0]);
-  h+=`<br><span class="why">貯金が減る主な理由: いまの手取り(手当・養育費を含む)は年${man(r0.take)}万円で、生活費と教育費を引いた余裕は年${man(r0.net)}万円です。教育費は${top.age}歳ごろに年${man(top.e)}万円まで増え、子が18歳を過ぎると手当と養育費もなくなります。</span>`}
+  h+=`<span class="why">理由: 教育費が${top.age}歳ごろに年${man(top.e)}万円まで増え、子が18歳を過ぎると手当と養育費がなくなるためです。</span>`}
  $('finding').innerHTML=h;
  {const n0=st.kids.filter(k=>!indep(k,k.age)).length;$('liveNote').textContent=`空欄のときは、お子さま${n0}人の世帯の目安として月${(130000+(n0>0?40000:0)+30000*Math.max(0,n0-1))/1e4}万円で計算します(子が独立するごとに月3万円減)。`}
  const n18=st.kids.filter(k=>k.age<=17).length;
@@ -292,39 +310,40 @@ function render(){
  ].map(([k,v,d,cl])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${cl}">${v}</div><div class="d c">${d}</div></div>`).join('');
  $('lgC').hidden=!showC;
  check(curInc);draw();save();
+ countUp($('finding'));countUp($('kpis'));countUp($('break'));
  const yg=Math.min(...st.kids.map(k=>k.age));
  const heavy=st.emp=='sei'||st.yakin||st.dbl;
  const why=[st.emp=='sei'?'フルタイムの正社員':'',st.yakin?'夜勤':'',st.dbl?'ダブルワーク':''].filter(Boolean).join('・');
- $('tp').innerHTML=heavy&&yg<=11&&!st.fam?`<div class="tp"><h3>「時間の貧困」に陥っているおそれがあります</h3><p>お子さまがまだ${yg<=5?'未就学児':'小学生'}なのに${why}で働いていて、頼れる祖父母やご家族も近くにいない状態です。収入は確保できていても、睡眠や食事、通院など、ご自身のケアに充てる時間がほとんど残っていないのではないでしょうか。このままでは過労で体を壊し、仕事を辞めざるを得なくなったり、契約社員やパートに戻ったりするおそれがあります。</p><p>せっかく手にした働き方を守るために、次のことを職場にご相談ください。</p><ul><li>お子さまが小さいあいだは<b>短時間正社員</b>に切り替えてもらう</li><li>週に何日かの<b>リモートワーク</b>を認めてもらう</li><li>自宅に近い店舗・事業所への<b>異動(職住近接)</b>を検討してもらう</li></ul><p class="note">いずれも、体を壊して仕事を辞めたり、契約社員に戻ったりしないための安全策です。ファミリー・サポート・センターや病児保育など、自治体の子育て支援もあわせてご確認ください。</p></div>`:'';
+ $('tp').innerHTML=heavy&&yg<=11&&!st.fam?`<div class="tp"><h3>「時間の貧困」に注意</h3><p>小さなお子さまがいて${why}で働き、頼れる家族も近くにいない状態です。自分のための時間がなく、体を壊して仕事を手放すおそれがあります。職場に次のことをご相談ください。</p><ul><li><b>短時間正社員</b>への切り替え</li><li><b>リモートワーク</b></li><li>自宅に近い職場への<b>異動(職住近接)</b></li></ul><p class="note">どれも、体を壊して仕事を手放さないための安全策です。病児保育やファミリー・サポートなど自治体の支援もご確認ください。</p></div>`:'';
 }
 function check(cur){
  const ages=st.kids.map(k=>k.age),kind=KIND(st.emp)=='none'?'kyuyo':KIND(st.emp);
  const steps=[0,30,60,100].map(d=>{const c=calc(cur+d*1e4,ages,st.age,0,d||KIND(st.emp)!='none'?kind:'none');return {d,take:c.take,jifu:c.jifu,si:c.si}});
  const b=steps[0],mx=steps[0].take+1e6,s30=steps[1],kept=(s30.take-b.take)/300000;
  let msg;
- if(b.jifu>0&&kept<.75)msg=`<p><b class="a">いまは「働き控え」になりやすい位置です。</b>年収を30万円増やしても、児童扶養手当が月${(b.jifu-s30.jifu).toLocaleString()}円減り、税と社会保険も増えるため、手元に増えるのは<b>${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)</b>だけです。働く時間を増やすほど損に見えるのは、あなたのせいではなく制度のしくみです。ただし、この手当は末の子が18歳になると終わります。</p>`;
- else if(b.jifu>0)msg=`<p>年収を30万円増やすと、手元に増えるのは${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)です。手当は減りますが、働いた分の多くは手元に残ります。</p>`;
- else msg=`<p>いまの${KIND(st.emp)=='none'?'状況':'年収'}では児童扶養手当が出ていないので、働き控えの影響は受けていません。年収を30万円増やすと、手元に${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)増えます。</p>`;
+ if(b.jifu>0&&kept<.75)msg=`<p><b class="a">働き控えになりやすい位置です。</b>年収を30万円増やしても、手元に残るのは<b>${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)</b>だけ。手当が減り、税・社会保険が増えるためです。あなたのせいではなく、制度のしくみです。</p>`;
+ else if(b.jifu>0)msg=`<p>年収を30万円増やすと、手元に残るのは${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)です。</p>`;
+ else msg=`<p>いまは手当が出ていないので、働き控えの影響はありません。年収を30万円増やすと、手元に${man(s30.take-b.take)}万円(${Math.round(kept*100)}%)残ります。</p>`;
  const bars=steps.map(s=>{const w=s.take/mx*100,l=s.d?Math.max(0,s.d*1e4-(s.take-b.take))/mx*100:0;
   return `<div class="bar"><span>${s.d?'年収 +'+s.d+'万円':'いまの年収'}</span><div class="track"><div class="fill" style="width:${w}%"></div>${l?`<div class="lost" style="left:${w}%;width:${Math.min(l,100-w)}%"></div>`:''}</div><span>手元 ${man(s.take)}万円/年</span></div>`}).join('');
- $('check').innerHTML=msg+`<div class="bars">${bars}</div><p class="note" style="margin:10px 0 0">紺は手元に残るお金(給料の手取り+手当+養育費)。赤い斜線は、増やした年収のうち手当の減額と税・社会保険で消える分です。</p>`;
+ $('check').innerHTML=msg+`<div class="bars${seen.check?' show':''}">${bars}</div><p class="note" style="margin:10px 0 0">紺＝手元に残るお金　赤い斜線＝手当の減額と税・社会保険で消える分</p>`;
  // 突破
  const nowC=calc(cur,ages,st.age,0,KIND(st.emp));
  let line=null;for(let g=1000000;g<=8000000;g+=50000){const c=calc(g,ages,st.age,0,'kyuyo');if(c.work+c.jidou*12+c.yoiku>=nowC.take){line=g;break}}
  const youngest=Math.min(...ages),left=Math.max(0,18-youngest),yrs=Math.max(1,65-st.age);
  const penUp=Math.round(1e6*Math.min(yrs,65-st.age)*.005481/12/100)*100;
  const kfH=nowC.hikazei;
- $('break').innerHTML=`<p class="big">手当がゼロになっても今より手元が多くなる年収は、<b class="c">${line?man(line)+'万円':'—'}</b>${line?`(月給にしておよそ${m1(line/14)}万円・賞与2か月)`:''}です。これを「突破ライン」と呼びます。パートの時間を少しずつ延ばすだけでは手当の減額に阻まれやすいため、時間ではなく<b>立場とスキル</b>で越えていくことをおすすめします。いきなり正社員を目指さなくても、段階を踏めば十分に届きます。末の子が18歳になるまで、あと<b>${left}年</b>あります。</p>
+ $('break').innerHTML=`<p class="big">手当がゼロでも今より手元が多くなる年収は<b class="c">${line?man(line)+'万円':'—'}</b>${line?`(月給およそ${m1(line/14)}万円)`:''}。これが「突破ライン」です。時間を少しずつ増やすより、<b>立場とスキル</b>で一段ずつ越えるのが近道です。末の子が18歳になるまで、あと<b>${left}年</b>。</p>
 <ol class="ladder"><li><b>いま</b>${{tanji:'短時間正社員',part:'パート・アルバイト',keiyaku:'契約社員',haken:'派遣社員',sei:'正社員',free:'フリーランス',student:'社会人学生',none:'働いていない',kaji:'家事手伝い'}[st.emp]}</li><li><b>次</b>契約社員・社会保険に入る</li><li><b>突破</b>正社員(短時間からでも)</li></ol>
 <div class="routes">
-<div><h3>① いまの職場でスキルを高めて正社員へ</h3><p>最も確かな道は、あなたの仕事ぶりをよく知る今の職場です。正社員登用や短時間正社員の制度があるかを確かめ、まずは契約社員として勤務時間と責任を少しずつ広げたうえで、登用を目指してください。非正規から正社員へ転換した企業には国のキャリアアップ助成金(正社員化コース)が支給されるため、会社にとっても前向きに検討しやすい選択です。派遣で働いている場合は、派遣先で直接雇用に切り替えられるかどうかが会社によって大きく異なりますので、早めにご確認ください。</p></div>
-<div><h3>② 働きながら学ぶ</h3><p>仕事を続けながら、無料のeラーニングと就職支援を受けられる公的な事業があります。たとえば東京都の「ひとり親向け就業支援コース」や「女性向けキャリアチェンジ支援」です。いずれも東京都の事業ですが、関東にお住まいの方は一度ご相談ください。人気が高く、定員に達し次第受付が終了し、次回の募集は秋となります。今年度の募集はすでに終了しており、来年度は4月から受け付けの予定です。お住まいの自治体にも同様の事業がないか、あわせてご確認ください。</p></div>
-<div><h3>③ 消える分の一部は戻ってくる</h3><p>赤い斜線のうち厚生年金の保険料は、将来あなたご自身の年金として積み上がります。年収を100万円増やして65歳まで働き続けると、65歳からの年金は月およそ<b>${penUp.toLocaleString()}円</b>増え、その額が生涯にわたって続きます。手当は子どもが18歳になると終わりますが、年金が途切れることはありません。</p></div>
-<div><h3>④ 給付金で収入を確保しながら学校で資格を取る</h3><p>看護師・介護福祉士・保育士などを養成校で学ぶ間は、高等職業訓練促進給付金が月${kfH?'10万円':'7万500円'}(最後の1年は+4万円、最長4年)支給されるため、収入を確保しながら学ぶことができます。この給付金によって児童扶養手当が減ることはありません。講座の受講料には、自立支援教育訓練給付金もご利用いただけます。雇用保険に加入していた方は、ハローワークの制度(教育訓練給付や職業訓練)を先にご利用いただけます。ひとり親向けの制度は、中小企業診断士や社会保険労務士といった国家資格の学校の学費にも充てられるため、お子さまが成人するまでの「とっておき」として残しておくこともできます。${left>=3?`学ぶ期間を2〜3年と見込む場合、${st.age+left-3}歳ごろまでに始めると、お子さまが18歳になる前に間に合います。`:''}</p></div>
+<div><h3>① いまの職場で正社員へ</h3><p>仕事ぶりを知る今の職場が、一番の近道です。正社員登用や短時間正社員の制度を確かめ、まずは契約社員から。会社にもキャリアアップ助成金が出ます。派遣の方は、直接雇用への道を早めにご確認ください。</p></div>
+<div><h3>② 働きながら学ぶ</h3><p>無料のeラーニングと就職支援を受けられる事業があります。東京都の事業ですが、関東の方は一度ご相談ください。人気のため定員で締め切り、次は秋。今年度は終了し、来年度は4月からです。</p></div>
+<div><h3>③ 消える分は年金で戻る</h3><p>厚生年金の保険料は、あなたの年金になります。年収を100万円増やして65歳まで働くと、年金は月およそ<b>${penUp.toLocaleString()}円</b>増え、一生続きます。</p></div>
+<div><h3>④ 給付金をもらいながら資格を取る</h3><p>看護師・介護福祉士・保育士などを学ぶ間、月${kfH?'10万円':'7万500円'}の給付金が出ます(最後の1年は+4万円、最長4年)。手当は減りません。雇用保険に入っていた方は、ハローワークの制度を先に使えます。ひとり親の制度は診断士・社労士などの学校にも使えるので、「とっておき」に残すこともできます。${left>=3?`${st.age+left-3}歳ごろまでに始めると、18歳に間に合います。`:''}</p></div>
 </div>
 <p class="note">参考: <a href="https://mtkr-career.com/parent/">ひとり親向け就業支援コース(東京しごと財団)</a> / <a href="https://woman-career-change.jp/">女性向けキャリアチェンジ・キャリアアップ支援事業(東京都)</a></p>
 <p class="note">ご相談先: お住まいの市区町村のひとり親窓口(母子・父子自立支援員)、ハローワークのマザーズコーナー。</p>
-<p class="caution">ご注意: 近年、SNSなどで高等職業訓練促進給付金の受給を目的とした民間のビジネススクールの勧誘が増えています。学校を選ぶ際は、給付金の対象になるかを事前にお住まいの自治体の窓口で確認し、資格を取ったあとの就職実績や学費の総額もよく比べたうえで、慎重にお決めください。</p>`;
+<p class="caution">ご注意: 給付金目当ての民間スクールの勧誘が、SNSで増えています。給付金の対象か、就職実績、学費の総額を、自治体の窓口で確かめてから決めてください。</p>`;
 }
 function draw(){
  const svg=$('ch'),W=svg.clientWidth||600,H=300,m={l:58,r:14,t:18,b:28};
@@ -344,6 +363,7 @@ function draw(){
  if(showC)g+=line(C,'var(--slate)')+lab(C,'var(--slate)');
  g+=line(A,'var(--red)')+lab(A,'var(--red)');
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+ if(!seen.ch&&!RM)svg.querySelectorAll('polyline').forEach(pl=>{const L=pl.getTotalLength();pl.style.strokeDasharray=L;pl.style.strokeDashoffset=L});
 }
 
 $('f').addEventListener('input',e=>{const el=e.target;
@@ -356,6 +376,11 @@ $('del').onclick=()=>{if(st.kids.length>1){st.kids.pop();kidsUI();render()}};
 $('reset').onclick=()=>{st=structuredClone(DEF);fill();ui();render()};
 fill();ui();render();
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+ if(e.target.id=='ch'&&!seen.ch){seen.ch=true;growLines()}
+ if(e.target.id=='check'&&!seen.check){seen.check=true;e.target.querySelector('.bars')?.classList.add('show')}
+ io.unobserve(e.target)}),{threshold:.35});
+io.observe($('ch'));io.observe($('check'));
 }
 </script>
 </body>
